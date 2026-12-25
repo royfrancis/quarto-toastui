@@ -966,7 +966,7 @@ using the previous (viewer-local-clock) behavior, unaffected by the
 ### theme
 
 Custom background color applied via theme. This calendar's background should
-stay light grey regardless of other calendars on this page — see README
+stay light grey regardless of other calendars on this page, see README
 Limitations for why that specifically needs reinforcing. Its custom
 saturday/sunday colors are not reinforced the same way, so they may not look
 consistent depending on other `theme`-using calendars elsewhere on the page.
@@ -1068,7 +1068,7 @@ day (00:00-24:00) rather than a clipped range.
 Events at 09:00 and 14:00 (ending 15:00) Stockholm time, with
 `timezone.zones[0]: Europe/Stockholm`. Expect the time grid exactly
 09:00-15:00, measured in Stockholm wall-clock time regardless of the
-viewer's own browser timezone — not clipped or shifted for viewers in other
+viewer's own browser timezone, not clipped or shifted for viewers in other
 zones.
 
 {{< toastui test-auto-hour-range-timezone >}}
@@ -1077,7 +1077,7 @@ zones.
 
 One event spans midnight in Stockholm time (22:00-02:00 next day), with
 `timezone.zones[0]: Europe/Stockholm`. Expect the full default day
-(00:00-24:00) — the "spans midnight" check must use Stockholm's calendar
+(00:00-24:00): the "spans midnight" check must use Stockholm's calendar
 date, not the viewer's own, or this could wrongly measure as same-day for
 some viewers.
 
