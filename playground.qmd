@@ -1,5 +1,6 @@
 ---
 title: Playground
+subtitle: Try out the extension options interactively
 format:
   html:
     page-layout: full
@@ -19,136 +20,187 @@ resources:
 <script src="https://cdn.jsdelivr.net/npm/@observablehq/inputs@0.12/dist/inputs.min.js"></script>
 
 <style>
-.playground-grid {
+.pg-grid {
   display: grid;
-  grid-template-columns: minmax(320px, 400px) 1fr;
-  gap: 1rem;
-  align-items: start;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 2rem;
 }
 
-.playground-left,
-.playground-right {
-  background: linear-gradient(
-    180deg,
-    rgba(var(--bs-primary-rgb), 0.10) 0%,
-    rgba(var(--bs-primary-rgb), 0.05) 100%
-  );
-  border: 1px solid rgba(var(--bs-primary-rgb), 0.20);
-  border-radius: 8px;
-  padding: 1rem;
+.pg-controls,
+.pg-output {
+  min-width: 0;
 }
 
-.playground-left {
-  position: sticky;
-  top: 0.75rem;
-  max-height: calc(100vh - 1.5rem);
-  overflow: auto;
+/* Dark checkboxes and date pickers */
+.quarto-dark .pg-controls {
+  color-scheme: dark;
 }
 
-.playground-left h3,
-.playground-right h3 {
-  margin-top: 0;
-}
-
-#calendar-frame {
-  border: 1px solid rgba(var(--bs-primary-rgb), 0.22);
-  border-radius: 8px;
-  overflow: hidden;
-  background: rgba(var(--bs-primary-rgb), 0.04);
-  padding: 0.5rem;
-}
-
-.config-preview {
-  margin-top: 0.75rem;
-  border: 1px solid rgba(var(--bs-primary-rgb), 0.22);
-  border-radius: 8px;
-  background: rgba(var(--bs-primary-rgb), 0.06);
-  padding: 0.75rem;
-  font-size: 0.85rem;
-  max-height: 220px;
-  overflow: auto;
-}
-
-.form-note {
-  font-size: 0.9rem;
-  color: var(--bs-secondary-color);
-  margin-bottom: 0.75rem;
-}
-
-.ctrl-group {
-  margin-bottom: 0.75rem;
-}
-
-.ctrl-group details {
-  border: 1px solid rgba(var(--bs-primary-rgb), 0.22);
-  border-radius: 8px;
-  background: rgba(var(--bs-primary-rgb), 0.06);
-  padding: 0.5rem 0.65rem;
-}
-
-.ctrl-group summary {
-  cursor: pointer;
-  font-weight: 600;
-}
-
-@media (max-width: 900px) {
-  .playground-grid {
-    grid-template-columns: 1fr;
-  }
-
-  .playground-left {
-    position: static;
-    max-height: none;
-  }
-}
-
-/* Inherit Bootstrap styles for OJS form controls */
-.playground-left form {
+/* Labels sit above the inputs, so that long option names fit */
+.pg-controls form[class] {
+  flex-wrap: wrap;
+  width: 100%;
+  min-height: 0;
+  margin: 0 0 0.75rem;
   font-family: inherit;
 }
 
-.playground-left input[type="text"],
-.playground-left input[type="number"],
-.playground-left input[type="range"],
-.playground-left select,
-.playground-left textarea {
+.pg-controls form[class] label {
+  font-family: inherit;
+  font-size: 0.875rem;
+  color: var(--bs-body-color);
+}
+
+.pg-controls form[class] > label {
+  width: 100%;
+  margin: 0;
+  padding: 0 0 0.25rem;
+}
+
+/* Toggles have the checkbox first, then the name */
+.pg-controls form[class*="-toggle"] {
+  flex-flow: row-reverse nowrap;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.pg-controls form[class*="-toggle"] > label {
+  width: auto;
+  align-self: center;
+  padding: 0;
+}
+
+.pg-controls :is(select, textarea, input:is([type="text"], [type="number"], [type="date"])) {
   font-family: inherit;
   font-size: 0.875rem;
   color: var(--bs-body-color);
   background-color: var(--bs-body-bg);
-  border: var(--bs-border-width) solid var(--bs-border-color);
-  border-radius: var(--bs-border-radius);
-  padding: 0.375rem 0.75rem;
-  transition: border-color .15s ease-in-out, box-shadow .15s ease-in-out;
+  border: 1px solid var(--bs-border-color);
+  border-radius: var(--bs-border-radius-sm);
+  padding: 0.25rem 0.5rem;
 }
 
-.playground-left input[type="text"]:focus,
-.playground-left input[type="number"]:focus,
-.playground-left select:focus,
-.playground-left textarea:focus {
+.pg-controls :is(select, textarea, input:is([type="text"], [type="number"], [type="date"])):focus {
   border-color: var(--bs-primary);
   outline: 0;
-  box-shadow: 0 0 0 0.25rem rgba(var(--bs-primary-rgb), .25);
+  box-shadow: 0 0 0 0.2rem rgba(var(--bs-primary-rgb), 0.25);
 }
 
-.playground-left label {
-  font-family: inherit;
-  font-size: 0.875rem;
+.pg-controls :is(input[type="checkbox"], input[type="radio"]) {
+  flex-shrink: 0;
+  accent-color: var(--bs-primary);
+}
+
+.pg-controls input[type="range"] {
+  appearance: none;
+  height: 1rem;
+  background: transparent;
+}
+
+.pg-controls input[type="range"]::-webkit-slider-runnable-track {
+  height: 0.5rem;
+  background: var(--bs-border-color);
+  border-radius: 1rem;
+}
+
+.pg-controls input[type="range"]::-moz-range-track {
+  height: 0.5rem;
+  background: var(--bs-border-color);
+  border-radius: 1rem;
+}
+
+.pg-controls input[type="range"]::-webkit-slider-thumb {
+  appearance: none;
+  width: 1rem;
+  height: 1rem;
+  margin-top: -0.25rem;
+  background: var(--bs-primary);
+  border-radius: 1rem;
+}
+
+.pg-controls input[type="range"]::-moz-range-thumb {
+  width: 1rem;
+  height: 1rem;
+  background: var(--bs-primary);
+  border: 0;
+  border-radius: 1rem;
+}
+
+.pg-controls details {
+  margin-bottom: 1rem;
+}
+
+.pg-controls summary {
+  margin-bottom: 0.5rem;
   color: var(--bs-body-color);
+  font-weight: 600;
+  cursor: pointer;
 }
 
-#week-options-container,
-#month-options-container,
 .week-options-container,
 .month-options-container {
   display: none;
 }
+
+/* Lists of checkboxes line up in two columns */
+.pg-controls form[class*="-checkbox"] > div {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.15rem 0.5rem;
+  width: 100%;
+}
+
+.pg-controls form[class*="-checkbox"] > div label {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+
+/* The calendar has no dark mode */
+#calendar-frame {
+  background: #fff;
+  overflow: auto hidden;
+}
+
+.form-note {
+  font-size: 0.875rem;
+  color: var(--bs-secondary-color);
+  margin: 0.5rem 0 1.25rem;
+}
+
+.snippet {
+  max-height: 20rem;
+  margin-top: 0.75rem;
+  overflow: auto;
+}
+
+@media (min-width: 992px) {
+  .pg-grid {
+    grid-template-columns: 280px minmax(0, 1fr);
+  }
+
+  /* Stays below the navbar and scrolls on its own */
+  .pg-controls {
+    position: sticky;
+    top: 4.75rem;
+    align-self: start;
+    max-height: calc(100vh - 5.5rem);
+    /* Room for the scrollbar and the outline of the selected input */
+    margin-left: -0.25rem;
+    padding: 0 0.5rem 0.25rem 0.25rem;
+    overflow: auto;
+  }
+}
+
+/* The calendar scrolls sideways instead of squeezing seven days together */
+@media (max-width: 900px) {
+  #calendar-mount {
+    min-width: 560px;
+  }
+}
 </style>
 
-::: {.playground-grid}
-::: {.playground-left}
-### Controls
-
+::: {.pg-grid}
+::: {.pg-controls}
 ```{ojs}
 Inputs = window.Inputs
 ```
@@ -171,6 +223,8 @@ detailItemOptions = [
     .filter((item) => !nativeDetailItemNames.includes(item))
 ]
 ```
+
+<details open><summary>Events</summary>
 
 ```{ojs}
 viewof filePath = Inputs.select([
@@ -198,24 +252,46 @@ viewof initialDate = Inputs.text({
   label: "date",
   value: autoDate
 })
+```
 
+</details>
+
+<details open><summary>View</summary>
+
+```{ojs}
 viewof defaultView = Inputs.select(["month", "week", "day"], {
   label: "defaultView",
   value: "week"
 })
 
 viewof heightPx = Inputs.range([420, 980], {
-  label: "height",
+  label: "height (px)",
   value: 680,
-  step: 20,
-  format: (value) => `${value}px`
+  step: 20
 })
 
 viewof isReadOnly = Inputs.toggle({
   label: "isReadOnly",
   value: true
 })
+```
 
+</details>
+
+<details><summary>Event details</summary>
+
+```{ojs}
+viewof eventDetailItems = Inputs.checkbox(detailItemOptions, {
+  label: "eventDetailItems",
+  value: []
+})
+```
+
+</details>
+
+<details><summary>Popup details</summary>
+
+```{ojs}
 viewof useDetailPopup = Inputs.toggle({
   label: "useDetailPopup",
   value: false
@@ -223,110 +299,111 @@ viewof useDetailPopup = Inputs.toggle({
 ```
 
 ```{ojs}
-viewof eventDetailItems = Inputs.checkbox(detailItemOptions, {
-  label: "eventDetailItems",
-  value: []
-})
-
 viewof popupDetailItems = Inputs.checkbox(detailItemOptions, {
   label: "popupDetailItems",
   value: []
 })
 ```
 
+</details>
+
 ::: {.week-options-container}
 
----
+<details><summary>Week options</summary>
 
 ```{ojs}
 viewof weekStartDay = Inputs.range([0, 6], {
-  label: "week.startDayOfWeek",
+  label: "startDayOfWeek",
   value: 1,
   step: 1
 })
 
 viewof weekDayNames = Inputs.text({
-  label: "week.dayNames (comma separated)",
-  value: "Mon,Tue,Wed,Thu,Fri,Sat,Sun"
+  label: "dayNames (from Sunday)",
+  value: "Sun,Mon,Tue,Wed,Thu,Fri,Sat"
 })
 
 viewof weekNarrowWeekend = Inputs.toggle({
-  label: "week.narrowWeekend",
+  label: "narrowWeekend",
   value: false
 })
 
 viewof weekWorkweek = Inputs.toggle({
-  label: "week.workweek",
+  label: "workweek",
   value: false
 })
 
 viewof weekShowNowIndicator = Inputs.toggle({
-  label: "week.showNowIndicator",
+  label: "showNowIndicator",
   value: true
 })
 
 viewof weekHourStart = Inputs.range([0, 23], {
-  label: "week.hourStart",
+  label: "hourStart",
   value: 6,
   step: 1
 })
 
 viewof weekHourEnd = Inputs.range([1, 24], {
-  label: "week.hourEnd",
+  label: "hourEnd",
   value: 22,
   step: 1
 })
 
 viewof weekEventView = Inputs.checkbox(["allday", "time"], {
-  label: "week.eventView",
+  label: "eventView",
   value: ["allday", "time"]
 })
 
 viewof weekTaskView = Inputs.checkbox(["milestone", "task"], {
-  label: "week.taskView",
+  label: "taskView",
   value: ["milestone", "task"]
 })
 ```
+
+</details>
 
 :::
 
 ::: {.month-options-container}
 
----
+<details><summary>Month options</summary>
 
 ```{ojs}
 viewof monthStartDay = Inputs.range([0, 6], {
-  label: "month.startDayOfWeek",
+  label: "startDayOfWeek",
   value: 1,
   step: 1
 })
 
 viewof monthDayNames = Inputs.text({
-  label: "month.dayNames (comma separated)",
+  label: "dayNames (from Sunday)",
   value: "Sun,Mon,Tue,Wed,Thu,Fri,Sat"
 })
 
 viewof monthNarrowWeekend = Inputs.toggle({
-  label: "month.narrowWeekend",
+  label: "narrowWeekend",
   value: false
 })
 
 viewof monthWorkweek = Inputs.toggle({
-  label: "month.workweek",
+  label: "workweek",
   value: false
 })
 
 viewof monthVisibleWeeksCount = Inputs.range([0, 6], {
-  label: "month.visibleWeeksCount (0=auto)",
+  label: "visibleWeeksCount (0 = auto)",
   value: 0,
   step: 1
 })
 
 viewof monthAlways6Weeks = Inputs.toggle({
-  label: "month.isAlways6Weeks",
+  label: "isAlways6Weeks",
   value: true
 })
 ```
+
+</details>
 
 :::
 
@@ -341,14 +418,89 @@ viewToggle = {
 ```
 :::
 
-::: {.playground-right}
-### Calendar
-
+::: {.pg-output}
 <div id="calendar-frame">
 <div id="calendar-mount" style="height: 680px;"></div>
 </div>
 
-<pre id="config-preview" class="config-preview"></pre>
+```{ojs}
+eventNote = {
+  const note = document.createElement("p")
+  note.className = "form-note"
+  note.textContent = fileResult.events.length
+    ? `${fileResult.events.length} events from ${filePath}`
+    : `${eventError || "No events found in " + filePath}. Showing sample events instead.`
+  return note
+}
+```
+
+<h2 class="fs-5">Code</h2>
+
+```{ojs}
+snippetText = {
+  const open = "{{" + "<", close = ">" + "}}"
+  const quote = (value) => typeof value === "string" ? JSON.stringify(value) : String(value)
+  const list = (values) => `[${values.map(quote).join(", ")}]`
+  const lines = ["---", "toastui:", "  calendar-1:"]
+  const add = (key, value, indent = 4) => lines.push(`${" ".repeat(indent)}${key}: ${Array.isArray(value) ? list(value) : quote(value)}`)
+  // Options are left out when they have the default value
+  const addGroup = (key, options, defaults) => {
+    const changed = Object.entries(options).filter(([name, value]) => JSON.stringify(value) !== JSON.stringify(defaults[name]))
+    if (!changed.length) return
+    lines.push(`    ${key}:`)
+    changed.forEach(([name, value]) => add(name, value, 6))
+  }
+  const dayNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]
+
+  add("file", filePath)
+  lines.push(`    file-sep: "${fileSepRaw}"`)
+  add("date", initialDate)
+  add("defaultView", defaultView)
+  add("height", `${heightPx}px`)
+  if (!isReadOnly) add("isReadOnly", false)
+  if (eventDetailItems.length) add("eventDetailItems", eventDetailItems)
+  if (useDetailPopup) add("useDetailPopup", true)
+  if (popupDetailItems.length) add("popupDetailItems", popupDetailItems)
+  addGroup("week", calendarConfig.week, {
+    startDayOfWeek: 0, dayNames, narrowWeekend: false, workweek: false, showNowIndicator: true,
+    hourStart: 0, hourEnd: 24, eventView: ["allday", "time"], taskView: ["milestone", "task"]
+  })
+  addGroup("month", calendarConfig.month, {
+    startDayOfWeek: 0, dayNames, narrowWeekend: false, workweek: false, visibleWeeksCount: 0, isAlways6Weeks: true
+  })
+  lines.push("    timezone:", "      zones:")
+  calendarConfig.timezone.zones.forEach((zone) => lines.push(`        - timezoneName: ${quote(zone.timezoneName)}`, `          displayLabel: ${quote(zone.displayLabel)}`))
+  lines.push("    calendars:")
+  calendarDefinitions.forEach((definition) => Object.entries(definition).forEach(([name, value], i) => lines.push(`      ${i ? "  " : "- "}${name}: ${quote(value)}`)))
+  lines.push("---", "", `${open} toastui calendar-1 ${close}`)
+  return lines.join("\n")
+}
+
+snippet = {
+  const pre = document.createElement("pre")
+  pre.className = "snippet"
+  const code = document.createElement("code")
+  code.textContent = snippetText
+  pre.appendChild(code)
+  const button = document.createElement("button")
+  button.className = "btn btn-sm btn-outline-primary"
+  button.textContent = "Copy"
+  button.onclick = async () => {
+    try {
+      await navigator.clipboard.writeText(snippetText)
+      button.textContent = "Copied"
+    } catch (e) {
+      button.textContent = "Copy failed"
+    }
+    setTimeout(() => (button.textContent = "Copy"), 1500)
+  }
+  const wrap = document.createElement("div")
+  wrap.append(button, pre)
+  return wrap
+}
+```
+
+The playground imitates the HTML output. See [Usage](usage.qmd) for more examples.
 
 ```{ojs}
 normalizeSep = (raw) => (raw == null ? "\\t" : raw).replace(/\\t/g, "\t").replace(/\\n/g, "\n").replace(/\\\\/g, "\\")
@@ -524,7 +676,7 @@ calendarConfig = ({
   useDetailPopup: useDetailPopup,
   week: {
     startDayOfWeek: weekStartDay,
-    dayNames: splitNames(weekDayNames, ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"]),
+    dayNames: splitNames(weekDayNames, ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"]),
     narrowWeekend: weekNarrowWeekend,
     workweek: weekWorkweek,
     showNowIndicator: weekShowNowIndicator,
@@ -596,54 +748,6 @@ function resolveEventTime(value, sourceTz) {
 ```{ojs}
 calendar = {
   const mount = document.querySelector("#calendar-mount")
-  const preview = document.querySelector("#config-preview")
-  const toYAML = (value, level = 0) => {
-    const indent = "  ".repeat(level)
-    if (value == null) return "null"
-    if (typeof value === "string") {
-      if (value === "") return "''"
-      return "'" + value.replace(/'/g, "''") + "'"
-    }
-    if (typeof value === "number" || typeof value === "boolean") return String(value)
-    if (Array.isArray(value)) {
-      if (!value.length) return "[]"
-      return value.map((item) => {
-        if (item && typeof item === "object") {
-          const block = toYAML(item, level + 1)
-          const lines = block.split("\n")
-          return indent + "- " + lines[0] + (lines.length > 1 ? "\n" + lines.slice(1).map((line) => indent + "  " + line).join("\n") : "")
-        }
-        return indent + "- " + toYAML(item, level + 1)
-      }).join("\n")
-    }
-    const entries = Object.entries(value).filter(([, v]) => v !== undefined)
-    if (!entries.length) return "{}"
-    return entries.map(([key, val]) => {
-      if (val && typeof val === "object") {
-        return indent + key + ":\n" + toYAML(val, level + 1)
-      }
-      return indent + key + ": " + toYAML(val, level + 1)
-    }).join("\n")
-  }
-  const {template, ...previewCalendarConfig} = calendarConfig
-  const payload = {
-    toastui: {
-      calendar: previewCalendarConfig,
-      extension: {
-        height: heightPx + "px",
-        file: filePath,
-        "file-sep": fileSepRaw,
-        date: initialDate,
-        eventDetailItems: eventDetailItems,
-        popupDetailItems: popupDetailItems
-      },
-      runtime: {
-        eventsLoaded: eventList.length,
-        eventError: eventError || null
-      }
-    }
-  }
-  if (preview) preview.textContent = toYAML(payload)
   if (!window.tui || !window.tui.Calendar) return null
   if (!mount) return null
   mount.style.height = heightPx + "px"
