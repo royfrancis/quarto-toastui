@@ -1,36 +1,43 @@
 ---
-title: toastui calendar
-subtitle: "Calendar widget for Quarto"
-description: "A quarto extension to create calendar components for HTML format"
+title: quarto-toastui
+subtitle: "Add TOAST UI calendars to Quarto documents"
 format: html
 ---
 
-## Overview
-
-This site demonstrates the Quarto TOASTUI Calendar shortcode extension. Here are some of the features:
-
-- Embed TOAST UI Calendar in Quarto HTML output
-- Data input via YAML metadata, inline shortcode arguments, or text files
-- Configuration via YAML metadata or inline shortcode arguments
-- Multiple calendar views (month, week, day)
-- Customizable event and popup details
-- 12/24hr formats
-- Timezone support
-- Responsive layout
-- HTML format is supported
-
 ![](preview.webp)
 
-## Quick Start
+## Features
 
-1. Configure a calendar under toastui keyword in YAML metadata.
-2. Call the shortcode where you want the calendar to appear with the calendar key.
+- Month, week and day views
+- Events from YAML metadata, inline shortcode arguments or text files
+- Configuration in YAML metadata or inline shortcode arguments
+- Customizable event and popup details
+- 12 and 24 hour formats
+- Time zone support
+- Automatic hour range that fits the events
+- Responsive layout
 
-```yaml
+## Install
+
+- Requires Quarto >= 1.5.0
+- In the root of the Quarto project, run in the terminal:
+
+```bash
+quarto add royfrancis/quarto-toastui
+```
+
+This installs the extension in the `_extensions` folder.
+
+## Usage
+
+Define a calendar in the document YAML, then place it anywhere with the shortcode:
+
+````markdown
 ---
 toastui:
   calendar-1:
     defaultView: week
+    date: "2026-04-09"
     calendars:
       - id: cal1
         name: Personal
@@ -45,6 +52,6 @@ toastui:
 ---
 
 {{{< toastui calendar-1 >}}}
-```
+````
 
-See the [Usage page](usage.qmd) for usage examples and repo README.md for full list of options.
+See [Usage](usage.qmd) for examples, and the [README](https://github.com/royfrancis/quarto-toastui#options) for all options.

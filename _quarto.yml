@@ -3,17 +3,23 @@ project:
   output-dir: docs
 
 website:
-  title: toastui
+  title: quarto-toastui
   site-url: "https://royfrancis.github.io/quarto-toastui/"
-  description: "A Quarto extension for the TOAST UI Calendar library."
+  description: "A Quarto extension to add TOAST UI calendars to HTML and RevealJS documents"
   navbar:
-    left:
+    right:
       - href: index.qmd
         text: Home
         aria-label: Home
       - href: usage.qmd
         text: Usage
         aria-label: Usage
+      - href: revealjs.qmd
+        text: Presentation
+        aria-label: Presentation
+      - href: playground.qmd
+        text: Playground
+        aria-label: Playground
       - text: Test
         aria-label: Test
         menu:
@@ -29,30 +35,16 @@ website:
           - href: test-revealjs.qmd
             text: "Test RevealJS"
             aria-label: "Test RevealJS fixture"
-          - href: revealjs.qmd
-            text: RevealJS
-            aria-label: "RevealJS presentation"
-      - href: playground.qmd
-        text: Playground
-        aria-label: Playground
+          - href: schedule.qmd
+            text: "Test Schedule"
+            aria-label: "Test Schedule"
       - href: changelog.md
         text: Versions
         aria-label: Versions
-    right:
       - icon: github
         aria-label: GitHub
         href: https://github.com/royfrancis/quarto-toastui
   page-footer:
     border: false
-    left: "{{< meta current_year >}} Roy Francis • [MIT License](https://choosealicense.com/licenses/mit/)"
-    right: "Published with [Quarto](https://quarto.org/) v{{< meta quarto_version >}}"
-
-format:
-  html:
-    theme: pulse
-    toc: true
-    code-overflow: wrap
-    title-block-banner: true
-
-filters:
-  - custom.lua
+    left: "{{< current_year >}} Roy Francis • [MIT License](https://choosealicense.com/licenses/mit/)"
+    right: "Published with [Quarto](https://quarto.org/) {{< version >}}"
