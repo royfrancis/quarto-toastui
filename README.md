@@ -1,35 +1,30 @@
-# toastui ![deploy](https://github.com/royfrancis/quarto-toastui/workflows/deploy/badge.svg) ![status: experimental](https://github.com/GIScience/badges/raw/master/status/experimental.svg)
+# quarto-toastui [![deploy](https://github.com/royfrancis/quarto-toastui/actions/workflows/main.yml/badge.svg)](https://github.com/royfrancis/quarto-toastui/actions/workflows/main.yml)
 
-A Quarto shortcode extension for embedding TOAST UI Calendar in HTML output.
+A Quarto extension to add TOAST UI calendars to HTML and RevealJS documents
 
-> [!NOTE]
-> All TOASTUI features are not supported by this extension.
-> Interactive calendar input through the widget is not supported.
+![](preview.webp)
 
 ## Features
 
-- Embed TOAST UI Calendar in Quarto HTML output
-- Data input via YAML metadata, inline shortcode arguments, or text files
-- Configuration via YAML metadata or inline shortcode arguments
-- Multiple calendar views (month, week, day)
+- Month, week and day views
+- Events from YAML metadata, inline shortcode arguments or text files
+- Configuration in YAML metadata or inline shortcode arguments
 - Customizable event and popup details
-- 12/24hr formats
-- Timezone support
-- Automatic time-grid hour-range fitting
+- 12 and 24 hour formats
+- Time zone support
+- Automatic hour range that fits the events
 - Responsive layout
-- HTML format is supported
 
 ## Install
 
-Add this extension to your project:
+- Requires Quarto >= 1.5.0
+- In the root of the Quarto project, run in the terminal:
 
 ```bash
 quarto add royfrancis/quarto-toastui
 ```
 
-This will create an `_extensions/toastui/` folder in your project with all necessary files.
-
-## Quick start
+## Usage
 
 ### YAML metadata
 
@@ -57,9 +52,32 @@ Then, add the shortcode to your document where you want the calendar to appear:
 {{< toastui calendar-1 >}}
 ```
 
-For more examples and usage, see the [extension docs website](https://royfrancis.github.io/quarto-toastui/).
+### Events from a file
 
-## Extension Options
+```yaml
+---
+format: html
+toastui:
+  calendar-1:
+    defaultView: month
+    file: events.txt
+    file-sep: "\t"
+---
+
+{{< toastui calendar-1 >}}
+```
+
+### Inline shortcode
+
+```markdown
+{{< toastui file="events.txt" file-sep="\t" defaultView="month" height="520px" >}}
+```
+
+For more examples, see the [documentation](https://royfrancis.github.io/quarto-toastui/) and the [playground](https://royfrancis.github.io/quarto-toastui/playground.html).
+
+## Options
+
+### Extension Options
 
 These are extension-level options handled directly by the shortcode.
 
@@ -78,7 +96,7 @@ These are extension-level options handled directly by the shortcode.
 | `events` | array of objects | none | Inline event data from YAML metadata. Ignored if `file` is also provided. |
 | `calendars` | `CalendarInfo[]` | `[]` | Calendar definitions used for labels and colors. |
 
-## Pass-through TOAST UI Calendar Options
+### Pass-through TOAST UI Calendar Options
 
 These are passed into the Calendar constructor if present.
 
@@ -98,7 +116,7 @@ These are passed into the Calendar constructor if present.
 | `month` | `MonthOptions` | `DEFAULT_MONTH_OPTIONS` | Monthly view configuration options. |
 | `autoHourRange` | `boolean-like` | `false` | Extension-only option (not forwarded to TOAST UI). Fills in whichever of `week.hourStart`/`week.hourEnd` isn't already set explicitly, from the exact min/max timed extent of the events, with no padding. Falls back to leaving the upstream `0`/`24` full-day default when there are no timed events. See [Automatic Hour Range](#automatic-hour-range) below. |
 
-### Week Options
+#### Week Options
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -115,7 +133,7 @@ These are passed into the Calendar constructor if present.
 | `taskView` | `boolean \| ('milestone' \| 'task')[]` | `true` | Controls milestone/task panels. |
 | `collapseDuplicateEvents` | `boolean \| object` | `false` | Duplicate event collapsing behavior. |
 
-### Month Options
+#### Month Options
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -132,7 +150,7 @@ For complete option schemas and semantics, see TOAST UI Calendar docs:
 - https://nhn.github.io/tui.calendar/latest/
 - https://github.com/nhn/tui.calendar
 
-### Time Zones
+#### Time Zones
 
 ```yaml
 timezone:
@@ -155,7 +173,7 @@ The current-time indicator (`week.showNowIndicator`) isn't affected by this reso
 | Naive (`...T09:00:00`) | Defined | Same wall-clock digits for every viewer (venue-fixed) | Shared/fixed, the configured zone's current time, same for every viewer |
 | Naive (`...T09:00:00`) | Not defined | Same literal digits shown to every viewer | Per-viewer, each viewer's own real local time |
 
-### Automatic Hour Range
+#### Automatic Hour Range
 
 ```yaml
 week:
@@ -171,11 +189,11 @@ Setting `autoHourRange: true` fills in whichever of `week.hourStart`/`week.hourE
 - If there are no timed events to measure, `hourStart`/`hourEnd` are left unset and the upstream `0`/`24` full-day default applies.
 - If you set one of `week.hourStart`/`week.hourEnd` explicitly, that value is kept and only the other side is auto-fit.
 
-This computation runs in the browser, once, when the calendar initializes (not in Lua at Quarto render time). That's intentional: when `timezone.zones` is set, event `start`/`end` values are repositioned to `zones[0]`, the configured venue timezone, not necessarily the viewer's own clock (see [Time Zones](#time-zones) below), and that repositioning itself happens client-side. The scan measures each event's hour extent in the same zone TOAST UI actually draws it in — `zones[0]` when `timezone` is configured (so the computed range is identical for every viewer), otherwise each viewer's own local clock.
+This computation runs in the browser, once, when the calendar initializes (not in Lua at Quarto render time). That's intentional: when `timezone.zones` is set, event `start`/`end` values are repositioned to `zones[0]`, the configured venue timezone, not necessarily the viewer's own clock (see [Time Zones](#time-zones) below), and that repositioning itself happens client-side. The scan measures each event's hour extent in the same zone TOAST UI actually draws it in: `zones[0]` when `timezone` is configured (so the computed range is identical for every viewer), otherwise each viewer's own local clock.
 
 **Limitation:** `week.hourStart`/`week.hourEnd` is a single fixed window. If you configure `timezone.zones` with multiple named zones and a user-toggleable primary zone, the range is computed once at calendar init and does not refit if a viewer switches the primary zone afterward, the same is true of a manually-set `hourStart`/`hourEnd` today.
 
-### Templates
+#### Templates
 
 ```yaml
 template:
@@ -186,11 +204,11 @@ Upstream `template.*` options are JavaScript functions `(model) => string`, whic
 
 For which template names exist and what fields their model objects expose, see TOAST UI's own `TemplateObject`/`Template` docs.
 
-## Event Options
+### Event Options
 
 Event objects (from `events:` YAML or event files) map to TOAST UI `EventObject`.
 
-### Required by this extension validation
+#### Required by this extension validation
 
 | Field | Type | Required | Description |
 |---|---|---|---|
@@ -198,7 +216,7 @@ Event objects (from `events:` YAML or event files) map to TOAST UI `EventObject`
 | `start` | `string \| number \| Date` | yes | Event start date/time. |
 | `end` | `string \| number \| Date` | yes | Event end date/time. |
 
-### Commonly used EventObject fields
+#### Commonly used EventObject fields
 
 | Field | Type | Default | Description |
 |---|---|---|---|
@@ -225,7 +243,7 @@ Event objects (from `events:` YAML or event files) map to TOAST UI `EventObject`
 | `dragBackgroundColor` | `string` | inherited | Event background while dragging. |
 | `borderColor` | `string` | inherited | Event border color. |
 
-### Notes
+#### Notes
 
 - This extension forwards event fields directly to TOAST UI (`createEvents`).
 - Event files are plain delimited text (TSV/CSV style): header names must match field names.
@@ -266,55 +284,10 @@ id  calendarId  title  category  start  end  isAllday  location  backgroundColor
 1  cal1  Team Meeting  time  2026-04-09T09:00:00  2026-04-09T10:00:00  false  Room A  #03bd9e
 ```
 
-## Typical Usage
-
-### Metadata-driven widget
-
-```yaml
----
-format: html
-toastui:
-  calendar-1:
-    defaultView: week
-    height: 700px
-    calendars:
-      - id: cal1
-        name: Personal
-        backgroundColor: "#03bd9e"
-    events:
-      - id: "1"
-        calendarId: cal1
-        title: "Standup"
-        start: "2026-04-09T09:00:00"
-        end: "2026-04-09T09:30:00"
----
-
-{{< toastui calendar-1 >}}
-```
-
-### Metadata with file input
-
-```yaml
----
-format: html
-toastui:
-  calendar-1:
-    defaultView: month
-    file: events.txt
-    file-sep: "\t"
----
-
-{{< toastui calendar-1 >}}
-```
-
-### Fully inline shortcode
-
-```markdown
-{{< toastui file="events.txt" file-sep="\t" defaultView="month" height="520px" >}}
-```
-
 ## Limitations
 
+- Not all TOAST UI Calendar features are supported
+- Interactive calendar input through the widget is not supported
 - RevealJS is supported but known to be flaky
 - For other formats, the shortcode emits no output
 - Short duration events may not be displayed legibly depending on the max day duration
@@ -328,4 +301,4 @@ toastui:
 
 ---
 
-2026 • Roy Francis
+2027 • Roy Francis
