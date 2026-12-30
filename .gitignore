@@ -8,9 +8,7 @@
 .DS_Store
 .luarc.json
 .claude/
-to-do.txt
-todo.txt
-prompt.txt
+TODO.md
 /_extensions/kelp/
 /_extensions/royfrancis/
 AGENTS.md
