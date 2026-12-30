@@ -1,6 +1,10 @@
 project:
   type: website
   output-dir: docs
+  render:
+    - "*.qmd"
+    - "*.md"
+    - "!TODO.md"
 
 website:
   title: quarto-toastui
@@ -35,6 +39,9 @@ website:
           - href: test-revealjs.qmd
             text: "Test RevealJS"
             aria-label: "Test RevealJS fixture"
+          - href: test-dark.qmd
+            text: "Test Dark"
+            aria-label: "Test Dark"
           - href: schedule.qmd
             text: "Test Schedule"
             aria-label: "Test Schedule"

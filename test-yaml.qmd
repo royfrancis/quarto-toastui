@@ -385,6 +385,7 @@ toastui:
   # theme
   test-theme:
     date: "2026-04-14"
+    defaultView: month
     theme:
       common:
         backgroundColor: "#f0f0f0"
@@ -965,11 +966,7 @@ using the previous (viewer-local-clock) behavior, unaffected by the
 
 ### theme
 
-Custom background color applied via theme. This calendar's background should
-stay light grey regardless of other calendars on this page, see README
-Limitations for why that specifically needs reinforcing. Its custom
-saturday/sunday colors are not reinforced the same way, so they may not look
-consistent depending on other `theme`-using calendars elsewhere on the page.
+Custom background and Saturday colors applied via theme. They should appear on this calendar only, and stay the same after navigating any other calendar on this page.
 
 {{< toastui test-theme >}}
 

@@ -5,6 +5,32 @@ format:
     theme: simple
     slide-number: true
 toastui:
+  slide-background:
+    defaultView: week
+    height: 520px
+    date: "2026-04-15"
+    useDetailPopup: true
+    week:
+      taskView: false
+      hourStart: 8
+      hourEnd: 13
+    calendars:
+      - id: pair
+        name: Pair
+        backgroundColor:
+          light: "#D6EAF8"
+          dark: "#1B4F72"
+        borderColor:
+          light: "#85C1E9"
+          dark: "#5DADE2"
+    events:
+      - title: "Light and dark color"
+        calendarId: pair
+        start: "2026-04-14T09:00:00"
+        end: "2026-04-14T12:00:00"
+      - title: "Default color"
+        start: "2026-04-16T09:00:00"
+        end: "2026-04-16T12:00:00"
   options-all:
     defaultView: week
     height: 520px
@@ -561,4 +587,23 @@ toastui:
 ::: {.notes}
 - Demonstrates inline YAML-compatible object syntax for `timezone`
 - Shows multi-timezone labels in week view
+:::
+
+## Slide with a dark background {background-color="#14213d"}
+
+{{< toastui slide-background >}}
+
+::: {.notes}
+- The slide background is visible through the grid
+- Text, buttons and event colors use dark mode, although the deck is light
+- The detail popup has a solid dark background
+:::
+
+## Slide with a light background {background-color="#fdf6e3"}
+
+{{< toastui slide-background >}}
+
+::: {.notes}
+- The slide background is visible through the grid
+- Text, buttons and event colors use light mode
 :::

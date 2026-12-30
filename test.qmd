@@ -471,17 +471,18 @@ toastui:
   flex: 0 0 24px;
   width: 24px;
   height: 24px;
-  border: 1px solid #ddd;
+  border: 1px solid var(--bs-border-color);
   border-radius: 3px;
-  background: #fff;
 }
 
 .toastui-icon-test-symbol-dark {
   background: #555;
 }
 
-.toastui-icon-test-grid [class*="toastui-calendar-ic-"] {
+.toastui-icon-test-grid .toastui-calendar-icon.toastui-calendar-icon[class*="toastui-calendar-ic-"] {
   background-position: center;
+  -webkit-mask-position: center;
+  mask-position: center;
 }
 
 .toastui-icon-test-grid .toastui-calendar-resize-handler-x {
@@ -610,6 +611,18 @@ toastui:
   full day, since `week.hourStart`/`week.hourEnd` are not set explicitly
 
 {{< toastui auto-hour-range-demo >}}
+
+### Narrow containers
+
+- Title, date buttons and view buttons are centered on separate rows
+- Week header has the weekday below the date, without overlap
+- Month weekdays line up with the dates
+
+::: {style="max-width: 340px"}
+{{< toastui file="data/events.tsv" file-sep="\t" defaultView="week" height="480px" date="2026-04-01" >}}
+
+{{< toastui file="data/events.tsv" file-sep="\t" defaultView="month" height="420px" date="2026-04-15" >}}
+:::
 
 ## Inline
 ### Basic

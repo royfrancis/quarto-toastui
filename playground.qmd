@@ -155,12 +155,6 @@ resources:
   overflow-wrap: anywhere;
 }
 
-/* The calendar has no dark mode */
-#calendar-frame {
-  background: #fff;
-  overflow: auto hidden;
-}
-
 .form-note {
   font-size: 0.875rem;
   color: var(--bs-secondary-color);
@@ -191,12 +185,6 @@ resources:
   }
 }
 
-/* The calendar scrolls sideways instead of squeezing seven days together */
-@media (max-width: 900px) {
-  #calendar-mount {
-    min-width: 560px;
-  }
-}
 </style>
 
 ::: {.pg-grid}
@@ -420,7 +408,7 @@ viewToggle = {
 
 ::: {.pg-output}
 <div id="calendar-frame">
-<div id="calendar-mount" style="height: 680px;"></div>
+<div id="calendar-mount" class="toastui-calendar-root" style="height: 680px;"></div>
 </div>
 
 ```{ojs}
@@ -471,7 +459,11 @@ snippetText = {
   lines.push("    timezone:", "      zones:")
   calendarConfig.timezone.zones.forEach((zone) => lines.push(`        - timezoneName: ${quote(zone.timezoneName)}`, `          displayLabel: ${quote(zone.displayLabel)}`))
   lines.push("    calendars:")
-  calendarDefinitions.forEach((definition) => Object.entries(definition).forEach(([name, value], i) => lines.push(`      ${i ? "  " : "- "}${name}: ${quote(value)}`)))
+  calendarDefinitions.forEach((definition) => Object.entries(definition).forEach(([name, value], i) => {
+    const key = `      ${i ? "  " : "- "}${name}:`
+    if (typeof value === "object") lines.push(key, `          light: ${quote(value.light)}`, `          dark: ${quote(value.dark)}`)
+    else lines.push(`${key} ${quote(value)}`)
+  }))
   lines.push("---", "", `${open} toastui calendar-1 ${close}`)
   return lines.join("\n")
 }
@@ -661,15 +653,62 @@ calendarDefinitions = [{
   id: "cal1",
   name: "Main Calendar",
   color: "#ffffff",
-  backgroundColor: "#2c9f8f",
-  dragBackgroundColor: "#2c9f8f",
-  borderColor: "#206d62"
+  backgroundColor: {light: "#2c9f8f", dark: "#1f6f64"},
+  dragBackgroundColor: {light: "#2c9f8f", dark: "#1f6f64"},
+  borderColor: {light: "#206d62", dark: "#4fc4b3"}
 }]
+```
+
+```{ojs}
+// Same conversion as in the extension's colors.lua
+resolvedCalendars = calendarDefinitions.map((definition) => Object.fromEntries(
+  Object.entries(definition).map(([name, value]) => [
+    name,
+    value.light ? `var(--toastui-light, ${value.light}) var(--toastui-dark, ${value.dark})` : value
+  ])
+))
+```
+
+```{ojs}
+// Same fields as STYLE_FIELDS in the extension's theme.lua. The values are in toastui.css.
+calendarTheme = {
+  const fields = {
+    common: [
+      "border", "backgroundColor", "holiday.color", "saturday.color", "dayName.color", "today.color",
+      "gridSelection.backgroundColor", "gridSelection.border"
+    ],
+    week: [
+      "dayName.borderLeft", "dayName.borderTop", "dayName.borderBottom", "dayName.backgroundColor",
+      "weekend.backgroundColor", "today.color", "today.backgroundColor", "pastDay.color", "panelResizer.border",
+      "dayGrid.borderRight", "dayGrid.backgroundColor", "dayGridLeft.borderRight", "dayGridLeft.backgroundColor",
+      "timeGrid.borderRight", "timeGridLeft.borderRight", "timeGridLeft.backgroundColor",
+      "timeGridLeftAdditionalTimezone.backgroundColor", "timeGridHalfHourLine.borderBottom",
+      "timeGridHourLine.borderBottom", "nowIndicatorLabel.color", "nowIndicatorPast.border",
+      "nowIndicatorBullet.backgroundColor", "nowIndicatorToday.border", "nowIndicatorFuture.border",
+      "pastTime.color", "futureTime.color", "gridSelection.color"
+    ],
+    month: [
+      "dayName.borderLeft", "dayName.backgroundColor", "holidayExceptThisMonth.color", "dayExceptThisMonth.color",
+      "weekend.backgroundColor", "moreView.border", "moreView.boxShadow", "moreView.backgroundColor",
+      "moreViewTitle.backgroundColor"
+    ]
+  }
+  const theme = {}
+  Object.entries(fields).forEach(([group, paths]) => paths.forEach((path) => {
+    const keys = [group, ...path.split(".")]
+    const leaf = keys.pop()
+    const parent = keys.reduce((node, key) => (node[key] ??= {}), theme)
+    const name = [...keys, leaf].join("-").replace(/[A-Z]/g, (letter) => "-" + letter.toLowerCase())
+    parent[leaf] = `var(--toastui-${name})`
+  }))
+  return theme
+}
 ```
 
 ```{ojs}
 calendarConfig = ({
   defaultView: defaultView,
+  theme: calendarTheme,
   isReadOnly: isReadOnly,
   usageStatistics: false,
   gridSelection: true,
@@ -700,7 +739,7 @@ calendarConfig = ({
       displayLabel: "Stockholm"
     }]
   },
-  calendars: calendarDefinitions,
+  calendars: resolvedCalendars,
   template: {
     time: (event) => {
       const title = escapeHtml(event.title)

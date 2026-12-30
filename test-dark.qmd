@@ -1,0 +1,236 @@
+---
+title: Dark Mode Tests
+format:
+  html:
+    theme:
+      light: flatly
+      dark: darkly
+toastui:
+  week:
+    defaultView: week
+    date: "2026-04-15"
+    height: 700px
+    useDetailPopup: true
+    eventDetailItems: [location]
+    popupDetailItems: [location, attendees, state, calendar, body, room]
+    timezone:
+      zones:
+        - timezoneName: Europe/Stockholm
+          displayLabel: STO
+        - timezoneName: Asia/Tokyo
+          displayLabel: TYO
+    week:
+      showTimezoneCollapseButton: true
+    calendars:
+      - id: work
+        name: Work
+        backgroundColor: "#00a9ff"
+    events:
+      - title: "Timed"
+        calendarId: work
+        start: "2026-04-15T10:00:00"
+        end: "2026-04-15T14:00:00"
+        location: "Room A"
+        attendees: ["Ann"]
+        state: "Busy"
+        body: "Body text"
+        room: "12"
+      - title: "Default colors"
+        start: "2026-04-14T10:00:00"
+        end: "2026-04-14T12:00:00"
+      - title: "All day"
+        category: allday
+        isAllday: true
+        start: "2026-04-15"
+        end: "2026-04-16"
+      - title: "Milestone"
+        category: milestone
+        start: "2026-04-15"
+        end: "2026-04-15"
+      - title: "Task"
+        category: task
+        start: "2026-04-15"
+        end: "2026-04-15"
+
+  month:
+    defaultView: month
+    height: 520px
+    date: "2026-04-15"
+    file: "data/events.tsv"
+    file-sep: "\t"
+
+  form:
+    defaultView: month
+    height: 520px
+    isReadOnly: false
+    useFormPopup: true
+    calendars:
+      - id: work
+        name: Work
+        backgroundColor: "#00a9ff"
+
+  light-background:
+    defaultView: month
+    height: 420px
+    date: "2026-04-15"
+    theme:
+      common:
+        backgroundColor: "#ffffff"
+        saturday:
+          color: "#3162ea"
+
+  dark-background:
+    defaultView: week
+    height: 600px
+    date: "2026-04-15"
+    useDetailPopup: true
+    popupDetailItems: [location]
+    theme:
+      common:
+        backgroundColor: "#101820"
+    events:
+      - title: "Timed"
+        start: "2026-04-15T10:00:00"
+        end: "2026-04-15T14:00:00"
+        location: "Room A"
+
+  color-pairs:
+    defaultView: week
+    height: 700px
+    date: "2026-04-15"
+    useDetailPopup: true
+    popupDetailItems: [calendar]
+    week: {taskView: false, hourStart: 8, hourEnd: 18}
+    calendars:
+      - id: pair
+        name: Pair
+        backgroundColor:
+          light: "#D6EAF8"
+          dark: "#1B4F72"
+        borderColor:
+          light: "#85C1E9"
+          dark: "#5DADE2"
+      - id: single
+        name: Single
+        backgroundColor: "#7b2d8b"
+    events:
+      - title: "Calendar pair"
+        calendarId: pair
+        start: "2026-04-12T09:00:00"
+        end: "2026-04-12T12:00:00"
+      - title: "Calendar single"
+        calendarId: single
+        start: "2026-04-13T09:00:00"
+        end: "2026-04-13T12:00:00"
+      - title: "Event pair"
+        start: "2026-04-14T09:00:00"
+        end: "2026-04-14T12:00:00"
+        color:
+          light: "#7a0019"
+          dark: "#ffd6de"
+        backgroundColor:
+          light: "#ffd6de"
+          dark: "#7a0019"
+      - title: "Event single in pair calendar"
+        calendarId: pair
+        start: "2026-04-15T09:00:00"
+        end: "2026-04-15T12:00:00"
+        backgroundColor: "#ffe066"
+      - title: "Default"
+        start: "2026-04-16T09:00:00"
+        end: "2026-04-16T12:00:00"
+      - title: "Transparent"
+        start: "2026-04-17T09:00:00"
+        end: "2026-04-17T12:00:00"
+        backgroundColor: transparent
+
+  theme-pairs:
+    defaultView: week
+    height: 500px
+    date: "2026-04-15"
+    theme:
+      common:
+        backgroundColor:
+          light: "#fff8e1"
+          dark: "#1d1b2e"
+        saturday:
+          color:
+            light: "#7b2d8b"
+            dark: "#d9a5e6"
+      week:
+        dayName:
+          borderBottom:
+            light: "3px solid #7b2d8b"
+            dark: "3px dashed #d9a5e6"
+
+  incomplete-pair:
+    calendars:
+      - id: pair
+        name: Pair
+        backgroundColor:
+          light: "#D6EAF8"
+    theme:
+      common:
+        saturday:
+          color:
+            light: "#7b2d8b"
+            drak: "#d9a5e6"
+    events:
+      - title: "Not shown"
+        start: "2026-04-15T09:00:00"
+        end: "2026-04-15T12:00:00"
+---
+
+Use the toggle in the navigation bar to switch between light and dark mode. Every calendar should stay readable in both modes, without a page reload.
+
+## Week view
+
+Labels, time zones, grid lines and icons should follow the page. Event colors should not change. Click the "Timed" event to check the detail popup.
+
+{{< toastui week >}}
+
+## Month view
+
+{{< toastui month >}}
+
+## Form popup
+
+Click a day to check the form popup. The marker for today should be readable.
+
+{{< toastui form >}}
+
+## Fixed light background
+
+Should look the same in both modes, with dark text and blue Saturdays.
+
+{{< toastui light-background >}}
+
+## Fixed dark background
+
+Should look the same in both modes, with light text in the grid and in the detail popup.
+
+{{< toastui dark-background >}}
+
+## Light and dark event colors
+
+- "Calendar pair", "Event pair" and "Default" change color with the mode
+- "Calendar single" and "Event single in pair calendar" keep their background
+- Event text is readable everywhere, also in month view and in the detail popup
+
+{{< toastui color-pairs >}}
+
+## Light and dark theme colors
+
+Background, Saturday and the line below the weekdays (solid or dashed) change with the mode.
+
+{{< toastui theme-pairs >}}
+
+## Light and dark colors inline
+
+{{< toastui file="data/events.csv" file-sep="," defaultView="month" height="420px" date="2026-04-17" theme='{"common":{"backgroundColor":{"light":"#e8f6f3","dark":"#0b3d2e"}}}' >}}
+
+## Incomplete light and dark colors
+
+Shows an error that names both fields.
+
+{{< toastui incomplete-pair >}}

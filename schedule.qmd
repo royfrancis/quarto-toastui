@@ -22,22 +22,28 @@ toastui:
     calendars:
       - id: "session"
         name: "Session"
-        color: inherit
-        backgroundColor: "#D6EAF8"
-        dragBackgroundColor: "#D6EAF8"
-        borderColor: "#85C1E9"
+        backgroundColor:
+          light: "#D6EAF8"
+          dark: "#1B4F72"
+        borderColor:
+          light: "#85C1E9"
+          dark: "#5DADE2"
       - id: "free"
         name: "Free"
-        color: inherit
-        backgroundColor: "#FCF3CF"
-        dragBackgroundColor: "#FCF3CF"
-        borderColor: "#F7DC6F"
+        backgroundColor:
+          light: "#FCF3CF"
+          dark: "#5C4A0B"
+        borderColor:
+          light: "#F7DC6F"
+          dark: "#F4D03F"
       - id: "extra"
         name: "Extra"
-        color: inherit
-        backgroundColor: "#E8DAEF"
-        dragBackgroundColor: "#E8DAEF"
-        borderColor: "#BB8FCE"
+        backgroundColor:
+          light: "#E8DAEF"
+          dark: "#512E5F"
+        borderColor:
+          light: "#BB8FCE"
+          dark: "#AF7AC5"
 ---
 
 {{< toastui schedule >}}
