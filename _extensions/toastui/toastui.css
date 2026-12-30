@@ -13,39 +13,315 @@
   flex-wrap: wrap;
 }
 
-.toastui-nav-btn {
+/* On Bootstrap pages `.btn` styles the buttons. These zero-specificity rules
+   only apply where there is no Bootstrap, such as RevealJS. */
+:where(.toastui-nav-btn) {
   padding: 0.3rem 0.75rem;
-  border: 1px solid #ddd;
+  border: 1px solid currentColor;
   border-radius: 4px;
-  background: #fff;
-  cursor: pointer;
+  background: transparent;
+  color: inherit;
+  font: inherit;
   font-size: 0.85rem;
-  color: #333;
-  transition: background-color 0.2s, border-color 0.2s;
+  cursor: pointer;
 }
 
-.toastui-nav-btn:hover {
-  background-color: #f0f0f0;
-  border-color: #bbb;
+:where(.toastui-nav-btn:hover, .toastui-nav-btn.active) {
+  border-color: var(--toastui-slide-accent, var(--r-link-color, CanvasText));
+  background: var(--toastui-slide-accent, var(--r-link-color, CanvasText));
+  color: var(--toastui-slide-on-accent, var(--r-background-color, Canvas));
 }
 
-.toastui-nav-btn.active {
-  background-color: #4a90d9;
-  color: #fff;
-  border-color: #4a90d9;
+/* Page text color at rest, theme primary for hover and active. */
+.btn.toastui-nav-btn {
+  --bs-btn-color: var(--bs-body-color);
+  --bs-btn-border-color: var(--bs-border-color);
 }
 
 .toastui-nav-title {
   font-size: 1.1rem;
   font-weight: 600;
   margin-left: 0.5rem;
-  color: #333;
+  color: inherit;
+}
+
+.toastui-nav-left {
+  display: flex;
+  gap: 0.5rem;
 }
 
 .toastui-nav-right {
   margin-left: auto;
   display: flex;
   gap: 0.25rem;
+}
+
+/* Narrow toolbar: title, date buttons and view buttons on their own rows. */
+.toastui-nav-wrapper {
+  container-type: inline-size;
+}
+
+@container (max-width: 36rem) {
+  .toastui-nav {
+    flex-direction: column;
+  }
+
+  .toastui-nav-title {
+    order: -1;
+    margin-left: 0;
+    text-align: center;
+  }
+
+  .toastui-nav-right {
+    margin-left: 0;
+    gap: 0.5rem;
+  }
+}
+
+/* Calendar colors.
+   The palette follows the page: Bootstrap (including light/dark and brand.yml),
+   then RevealJS, then the browser defaults. The remaining variables are the
+   defaults for the TOAST UI `theme` fields of the same name. */
+/* Switches for values with a light and a dark variant, written as
+   var(--toastui-light, <light>) var(--toastui-dark, <dark>). `initial` makes
+   var() use its fallback, and an empty value makes it disappear. */
+:root,
+section.has-light-background {
+  --toastui-light: initial;
+  --toastui-dark: ;
+}
+
+.quarto-dark,
+section.has-dark-background {
+  --toastui-light: ;
+  --toastui-dark: initial;
+}
+
+/* RevealJS slides with their own background. The grid is see-through, and
+   popups use the same color without transparency. Text and link colors are
+   the ones Quarto uses on these slides. */
+section.has-light-background {
+  --toastui-slide-background: rgb(255 255 255 / 0);
+  --toastui-slide-text: #222;
+  --toastui-slide-accent: #2a76dd;
+  --toastui-slide-on-accent: #fff;
+}
+
+section.has-dark-background {
+  --toastui-slide-background: rgb(34 34 34 / 0);
+  --toastui-slide-text: #fff;
+  --toastui-slide-accent: #42affa;
+  --toastui-slide-on-accent: #222;
+}
+
+:where(.toastui-calendar-root) {
+  --toastui-page-background: var(--toastui-slide-background, var(--bs-body-bg, var(--r-background-color, Canvas)));
+  --toastui-page-text: var(--toastui-slide-text, var(--bs-body-color, var(--r-main-color, CanvasText)));
+  --toastui-background: var(--toastui-page-background);
+  --toastui-text: var(--toastui-page-text);
+  --toastui-popup-background: rgb(from var(--toastui-background) r g b / 1);
+  --toastui-accent: var(--toastui-slide-accent, var(--bs-link-color, var(--r-link-color, #515ce6)));
+  --toastui-on-accent: lab(from var(--toastui-accent) clamp(0, (50 - l) * infinity, 100) 0 0);
+  --toastui-holiday: #ff4040;
+  --toastui-muted: color-mix(in srgb, var(--toastui-text) 68%, var(--toastui-background));
+  --toastui-line: color-mix(in srgb, var(--toastui-text) 12%, var(--toastui-background));
+  --toastui-line-strong: color-mix(in srgb, var(--toastui-text) 20%, var(--toastui-background));
+  --toastui-highlight: color-mix(in srgb, var(--toastui-accent) 8%, transparent);
+
+  /* Events and calendars without colors of their own. */
+  --toastui-event-background-color: var(--toastui-light, #a1b56c) var(--toastui-dark, #56682c);
+  --toastui-event-border-color: var(--toastui-light, #000) var(--toastui-dark, #a1b56c);
+  --toastui-event-color: lab(from var(--toastui-event-background-color) clamp(0, (50 - l) * infinity, 100) 0 0);
+
+  --toastui-common-border: 1px solid var(--toastui-line);
+  --toastui-common-background-color: var(--toastui-background);
+  --toastui-common-holiday-color: var(--toastui-holiday);
+  --toastui-common-saturday-color: var(--toastui-text);
+  --toastui-common-day-name-color: var(--toastui-text);
+  --toastui-common-today-color: var(--toastui-on-accent);
+  --toastui-common-grid-selection-background-color: var(--toastui-highlight);
+  --toastui-common-grid-selection-border: 1px solid var(--toastui-accent);
+
+  --toastui-week-day-name-border-left: none;
+  --toastui-week-day-name-border-top: 1px solid var(--toastui-line);
+  --toastui-week-day-name-border-bottom: 1px solid var(--toastui-line);
+  --toastui-week-day-name-background-color: transparent;
+  --toastui-week-weekend-background-color: transparent;
+  --toastui-week-today-color: currentColor;
+  --toastui-week-today-background-color: var(--toastui-highlight);
+  --toastui-week-past-day-color: var(--toastui-muted);
+  --toastui-week-panel-resizer-border: 1px solid var(--toastui-line);
+  --toastui-week-day-grid-border-right: 1px solid var(--toastui-line);
+  --toastui-week-day-grid-background-color: transparent;
+  --toastui-week-day-grid-left-border-right: 1px solid var(--toastui-line);
+  --toastui-week-day-grid-left-background-color: transparent;
+  --toastui-week-time-grid-border-right: 1px solid var(--toastui-line);
+  --toastui-week-time-grid-left-border-right: 1px solid var(--toastui-line);
+  --toastui-week-time-grid-left-background-color: transparent;
+  --toastui-week-time-grid-left-additional-timezone-background-color: var(--toastui-background);
+  --toastui-week-time-grid-half-hour-line-border-bottom: none;
+  --toastui-week-time-grid-hour-line-border-bottom: 1px solid var(--toastui-line);
+  --toastui-week-now-indicator-label-color: color-mix(in srgb, var(--toastui-accent) 60%, var(--toastui-text));
+  --toastui-week-now-indicator-past-border: 1px dashed var(--toastui-accent);
+  --toastui-week-now-indicator-bullet-background-color: var(--toastui-accent);
+  --toastui-week-now-indicator-today-border: 1px solid var(--toastui-accent);
+  --toastui-week-now-indicator-future-border: none;
+  --toastui-week-past-time-color: var(--toastui-muted);
+  --toastui-week-future-time-color: var(--toastui-text);
+  --toastui-week-grid-selection-color: var(--toastui-accent);
+
+  --toastui-month-day-name-border-left: none;
+  --toastui-month-day-name-background-color: transparent;
+  --toastui-month-holiday-except-this-month-color: color-mix(in srgb, var(--toastui-holiday) 65%, transparent);
+  --toastui-month-day-except-this-month-color: color-mix(in srgb, var(--toastui-text) 60%, transparent);
+  --toastui-month-weekend-background-color: transparent;
+  --toastui-month-more-view-border: 1px solid var(--toastui-line-strong);
+  --toastui-month-more-view-box-shadow: 0 2px 6px 0 rgba(0, 0, 0, 0.1);
+  --toastui-month-more-view-background-color: var(--toastui-popup-background);
+  --toastui-month-more-view-title-background-color: transparent;
+}
+
+/* Colors that the bundled TOAST UI stylesheet sets directly. */
+/* Page styles may color any element that has an inline background, so these
+   two rules repeat the class for a higher specificity. */
+.toastui-calendar-root.toastui-calendar-root.toastui-calendar-root.toastui-calendar-root {
+  color: var(--toastui-text);
+}
+
+.toastui-calendar-root.toastui-calendar-root.toastui-calendar-root [style*="background-color"] {
+  color: inherit;
+}
+
+.toastui-calendar-root .toastui-calendar-holiday {
+  color: var(--toastui-holiday);
+}
+
+.toastui-calendar-root .toastui-calendar-timegrid-time-column .toastui-calendar-timegrid-time,
+.toastui-calendar-root .toastui-calendar-weekday-event-dot + .toastui-calendar-weekday-event-title,
+.toastui-calendar-root .toastui-calendar-more-title-date,
+.toastui-calendar-root .toastui-calendar-more-title-day {
+  color: var(--toastui-text);
+}
+
+.toastui-calendar-root .toastui-calendar-grid-cell-more-events {
+  color: var(--toastui-muted);
+}
+
+.toastui-calendar-root .toastui-calendar-weekday-grid-date.toastui-calendar-weekday-grid-date-decorator {
+  background-color: var(--toastui-accent);
+}
+
+/* Large RevealJS text would overflow the fixed-size date cell. */
+.toastui-calendar-root .toastui-calendar-grid-cell-date {
+  font-size: min(1em, 17px);
+}
+
+.toastui-calendar-root .toastui-calendar-weekday-exceed-in-week {
+  background-color: var(--toastui-background);
+  border-color: var(--toastui-line-strong);
+  color: var(--toastui-text);
+}
+
+.toastui-calendar-root .toastui-calendar-collapse-btn-icon {
+  border-bottom-color: var(--toastui-muted);
+}
+
+.toastui-calendar-root .toastui-calendar-panel-resizer:hover {
+  border-color: var(--toastui-muted);
+}
+
+.toastui-calendar-root .toastui-calendar-day-view-day-names,
+.toastui-calendar-root .toastui-calendar-week-view-day-names,
+.toastui-calendar-root .toastui-calendar-daygrid-cell + .toastui-calendar-daygrid-cell {
+  border-color: var(--toastui-line);
+}
+
+.toastui-calendar-root .toastui-calendar-timezone-labels-slot,
+.toastui-calendar-root .toastui-calendar-timezone-labels-slot .toastui-calendar-timegrid-timezone-label {
+  background-color: var(--toastui-background);
+  border-color: var(--toastui-line);
+}
+
+.toastui-calendar-root .toastui-calendar-timezone-labels-slot .toastui-calendar-timegrid-timezone-collapse-button {
+  border-color: var(--toastui-line-strong);
+  color: inherit;
+}
+
+/* Popups */
+.toastui-calendar-root .toastui-calendar-detail-container,
+.toastui-calendar-root .toastui-calendar-form-container,
+.toastui-calendar-root .toastui-calendar-dropdown-menu {
+  background-color: var(--toastui-popup-background);
+  border-color: var(--toastui-line-strong);
+}
+
+.toastui-calendar-root .toastui-calendar-popup-section-item {
+  border-color: var(--toastui-line-strong);
+}
+
+.toastui-calendar-root .toastui-calendar-popup-section-item input {
+  background-color: transparent;
+  color: inherit;
+}
+
+.toastui-calendar-root .toastui-calendar-popup-button:not(.toastui-calendar-popup-confirm) {
+  background-color: var(--toastui-popup-background);
+  border-color: var(--toastui-line-strong);
+  color: inherit;
+}
+
+.toastui-calendar-root .toastui-calendar-popup-button.toastui-calendar-popup-confirm {
+  background-color: var(--toastui-accent);
+  color: var(--toastui-on-accent);
+}
+
+.toastui-calendar-root .toastui-calendar-edit-button,
+.toastui-calendar-root .toastui-calendar-delete-button {
+  color: inherit;
+}
+
+.toastui-calendar-root .toastui-calendar-detail-container .toastui-calendar-section-button {
+  border-color: var(--toastui-line);
+}
+
+.toastui-calendar-root .toastui-calendar-vertical-line {
+  background: var(--toastui-line);
+}
+
+.toastui-calendar-root .toastui-calendar-popup-date-dash {
+  color: var(--toastui-muted);
+}
+
+.toastui-calendar-root .toastui-calendar-top .toastui-calendar-popup-arrow-border {
+  border-bottom-color: var(--toastui-line-strong);
+}
+
+.toastui-calendar-root .toastui-calendar-top .toastui-calendar-popup-arrow-fill {
+  border-bottom-color: var(--toastui-popup-background);
+}
+
+.toastui-calendar-root .toastui-calendar-bottom .toastui-calendar-popup-arrow-border {
+  border-top-color: var(--toastui-line-strong);
+}
+
+.toastui-calendar-root .toastui-calendar-bottom .toastui-calendar-popup-arrow-fill {
+  border-top-color: var(--toastui-popup-background);
+}
+
+.toastui-calendar-root .toastui-calendar-left .toastui-calendar-popup-arrow-border {
+  border-right-color: var(--toastui-line-strong);
+}
+
+.toastui-calendar-root .toastui-calendar-left .toastui-calendar-popup-arrow-fill {
+  border-right-color: var(--toastui-popup-background);
+}
+
+.toastui-calendar-root .toastui-calendar-right .toastui-calendar-popup-arrow-border {
+  border-left-color: var(--toastui-line-strong);
+}
+
+.toastui-calendar-root .toastui-calendar-right .toastui-calendar-popup-arrow-fill {
+  border-left-color: var(--toastui-popup-background);
 }
 
 .toastui-calendar-day-view .toastui-calendar-panel:not(.toastui-calendar-time), 
@@ -56,6 +332,142 @@
 
 .toastui-calendar-week-view-day-names {
   border-bottom: none;
+}
+
+/* Long time zone names are cut off instead of running into each other. */
+.toastui-calendar-timezone-labels-slot .toastui-calendar-timegrid-timezone-label {
+  padding-right: 3px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* The collapse button covers the left side of the last label. */
+.toastui-calendar-timezone-labels-slot:has(.toastui-calendar-timegrid-timezone-collapse-button) .toastui-calendar-timegrid-timezone-label:last-child {
+  padding-left: 11px;
+  font-size: 10px;
+}
+
+/* Hours are not cut off when two time zones share the column. */
+.toastui-calendar-timegrid-time-column .toastui-calendar-timegrid-time,
+.toastui-calendar-timegrid-time-column .toastui-calendar-timegrid-current-time {
+  right: 3px;
+}
+
+.toastui-calendar-timegrid-time-column:has(.toastui-calendar-timegrid-hour-rows + .toastui-calendar-timegrid-hour-rows) :is(.toastui-calendar-timegrid-time, .toastui-calendar-timegrid-current-time) {
+  font-size: 10px;
+}
+
+/* Narrow calendars, wherever they are placed. */
+.toastui-calendar-root .toastui-calendar-layout {
+  container-type: inline-size;
+}
+
+@container (max-width: 40rem) {
+  /* Week header: weekday below the date, centered in its column. The zero font
+     size hides the spaces between them. Custom templates are left alone. */
+  .toastui-calendar-day-name-item.toastui-calendar-week:has(.toastui-calendar-day-name__date) {
+    padding: 3px 0 0;
+    font-size: 0;
+    line-height: 0;
+    text-align: center;
+  }
+
+  .toastui-calendar-week .toastui-calendar-day-name__date,
+  .toastui-calendar-week .toastui-calendar-day-name__name {
+    display: block;
+  }
+
+  .toastui-calendar-week .toastui-calendar-day-name__date {
+    font-size: 18px;
+    line-height: 20px;
+  }
+
+  .toastui-calendar-week .toastui-calendar-day-name__name {
+    overflow: hidden;
+    font-size: 11px;
+    line-height: 14px;
+    text-overflow: ellipsis;
+  }
+
+  /* Month header: weekdays line up with the dates below them. */
+  .toastui-calendar-day-names.toastui-calendar-month {
+    padding: 0;
+  }
+
+  .toastui-calendar-day-name-item.toastui-calendar-month {
+    padding: 0 0 0 4px;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+@container (max-width: 30rem) {
+  /* Events use the full column. The margins are inline. */
+  .toastui-calendar-weekday-event {
+    margin-right: 1px !important;
+    margin-left: 1px !important;
+  }
+
+  .toastui-calendar-column .toastui-calendar-events {
+    margin-right: 2px !important;
+  }
+
+  .toastui-calendar-event-time .toastui-calendar-event-time-content {
+    font-size: 10px;
+    padding-left: 1px;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+
+  .toastui-calendar-event-time .toastui-calendar-event-time-content strong {
+    font-size: 9px;
+    letter-spacing: -0.02em;
+    overflow-wrap: normal;
+  }
+}
+
+/* Popups are placed outside the calendar layout, so they follow the screen. */
+@media (max-width: 36rem) {
+  .toastui-calendar-form-container {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .toastui-calendar-event-form-popup-slot .toastui-calendar-popup-container {
+    width: calc(100vw - 3.25rem);
+  }
+
+  /* TOAST UI only calculates this position when the page loads, so it would be
+     off screen after rotating a phone. The position and width are inline. */
+  .toastui-calendar-see-more-container {
+    left: calc(50vw - 140px) !important;
+    width: 280px !important;
+  }
+
+  .toastui-calendar-detail-container {
+    min-width: 0;
+    width: min(301px, 100vw - 3rem);
+  }
+
+  .toastui-calendar-form-container .toastui-calendar-popup-section-title {
+    width: calc(100% - 36px);
+  }
+
+  .toastui-calendar-form-container .toastui-calendar-popup-section-location {
+    width: 100%;
+  }
+
+  .toastui-calendar-form-container .toastui-calendar-popup-date-picker {
+    width: calc(50% - 7px);
+  }
+
+  .toastui-calendar-form-container .toastui-calendar-popup-section-item > input.toastui-calendar-content {
+    width: calc(100% - 14px);
+  }
+
+  .toastui-calendar-form-container .toastui-calendar-popup-section-allday {
+    margin-top: 4px;
+  }
 }
 
 .toastui-calendar-popup-container {
@@ -134,66 +546,71 @@
   top: 2px;
 }
 
+/* TOAST UI sets a zero font size on the popup section. */
+.toastui-calendar-custom-detail-item {
+  font-size: 12px;
+  line-height: 14px;
+}
+
 .toastui-calendar-custom-detail-item strong {
   font-weight: 600;
 }
 
 /* Replace bundled raster icons with resolution-independent SVGs. */
 .toastui-calendar-icon.toastui-calendar-ic-title {
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yIDNoMTBNNyAzdjlNNC41IDEyaDUiLz48L3N2Zz4=");
+  --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yIDNoMTBNNyAzdjlNNC41IDEyaDUiLz48L3N2Zz4=");
 }
 
 .toastui-calendar-icon.toastui-calendar-ic-location {
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik03IDEyczQtMy40IDQtN2E0IDQgMCAxIDAtOCAwYzAgMy42IDQgNyA0IDdaIi8+PGNpcmNsZSBjeD0iNyIgY3k9IjUiIHI9IjEuMyIvPjwvc3ZnPg==");
+  --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik03IDEyczQtMy40IDQtN2E0IDQgMCAxIDAtOCAwYzAgMy42IDQgNyA0IDdaIi8+PGNpcmNsZSBjeD0iNyIgY3k9IjUiIHI9IjEuMyIvPjwvc3ZnPg==");
 }
 
 .toastui-calendar-icon.toastui-calendar-ic-date {
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjIiIHk9IjMiIHdpZHRoPSIxMCIgaGVpZ2h0PSI5IiByeD0iMSIvPjxwYXRoIGQ9Ik00LjUgMnYyTTkuNSAydjJNMiA2aDEwIi8+PC9zdmc+");
+  --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjIiIHk9IjMiIHdpZHRoPSIxMCIgaGVpZ2h0PSI5IiByeD0iMSIvPjxwYXRoIGQ9Ik00LjUgMnYyTTkuNSAydjJNMiA2aDEwIi8+PC9zdmc+");
 }
 
 .toastui-calendar-icon.toastui-calendar-ic-state {
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjciIGN5PSI3IiByPSI1Ii8+PHBhdGggZD0ibTQuNSA3IDEuNiAxLjYgMy41LTMuNSIvPjwvc3ZnPg==");
+  --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjciIGN5PSI3IiByPSI1Ii8+PHBhdGggZD0ibTQuNSA3IDEuNiAxLjYgMy41LTMuNSIvPjwvc3ZnPg==");
 }
 
 .toastui-calendar-icon.toastui-calendar-ic-private {
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjMiIHk9IjYiIHdpZHRoPSI4IiBoZWlnaHQ9IjYiIHJ4PSIxIi8+PHBhdGggZD0iTTUgNlY0LjVhMiAyIDAgMCAxIDQgMFY2Ii8+PC9zdmc+");
+  --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjMiIHk9IjYiIHdpZHRoPSI4IiBoZWlnaHQ9IjYiIHJ4PSIxIi8+PHBhdGggZD0iTTUgNlY0LjVhMiAyIDAgMCAxIDQgMFY2Ii8+PC9zdmc+");
 }
 
 .toastui-calendar-icon.toastui-calendar-ic-public {
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjMiIHk9IjYiIHdpZHRoPSI4IiBoZWlnaHQ9IjYiIHJ4PSIxIi8+PHBhdGggZD0iTTkgNlY0LjVhMiAyIDAgMCAwLTMuOC0uOCIvPjwvc3ZnPg==");
+  --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjMiIHk9IjYiIHdpZHRoPSI4IiBoZWlnaHQ9IjYiIHJ4PSIxIi8+PHBhdGggZD0iTTkgNlY0LjVhMiAyIDAgMCAwLTMuOC0uOCIvPjwvc3ZnPg==");
 }
 
 .toastui-calendar-icon.toastui-calendar-ic-close {
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0zIDMgOCA4TTExIDNsLTggOCIvPjwvc3ZnPg==");
+  --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0zIDMgOCA4TTExIDNsLTggOCIvPjwvc3ZnPg==");
 }
 
 .toastui-calendar-icon.toastui-calendar-ic-user-b {
   --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgdmlld0JveD0iMCAwIDEyIDEyIiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjYiIGN5PSIzLjUiIHI9IjIiLz48cGF0aCBkPSJNMiAxMGMuNS0yLjIgMS45LTMuMyA0LTMuM3MzLjUgMS4xIDQgMy4zIi8+PC9zdmc+");
-  background-image: var(--toastui-icon-image);
 }
 
 .toastui-calendar-icon.toastui-calendar-ic-edit {
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgdmlld0JveD0iMCAwIDEyIDEyIiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0yIDguNS0uNSAyIDItLjUgNi02LTEuNS0xLjUtNiA2WiIvPjxwYXRoIGQ9Im03IDMuNSAxLjUgMS41Ii8+PC9zdmc+");
+  --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgdmlld0JveD0iMCAwIDEyIDEyIiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0yIDguNS0uNSAyIDItLjUgNi02LTEuNS0xLjUtNiA2WiIvPjxwYXRoIGQ9Im03IDMuNSAxLjUgMS41Ii8+PC9zdmc+");
 }
 
 .toastui-calendar-icon.toastui-calendar-ic-delete {
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgdmlld0JveD0iMCAwIDEyIDEyIiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yLjUgMy41aDdNNCAzLjV2Nmg0di02TTQuNSAzLjVWMmgzdjEuNU01LjUgNS41djIuNU03IDUuNXYyLjUiLz48L3N2Zz4=");
+  --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgdmlld0JveD0iMCAwIDEyIDEyIiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yLjUgMy41aDdNNCAzLjV2Nmg0di02TTQuNSAzLjVWMmgzdjEuNU01LjUgNS41djIuNU03IDUuNXYyLjUiLz48L3N2Zz4=");
 }
 
 .toastui-calendar-icon.toastui-calendar-ic-arrow-solid-top {
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yIDkuNSA3IDRsNSA1LjVaIiBmaWxsPSIjMzMzIiBzdHJva2U9Im5vbmUiLz48L3N2Zz4=");
+  --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0yIDkuNSA3IDRsNSA1LjVaIiBmaWxsPSIjMzMzIiBzdHJva2U9Im5vbmUiLz48L3N2Zz4=");
 }
 
 .toastui-calendar-icon.toastui-calendar-ic-milestone {
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgdmlld0JveD0iMCAwIDEyIDEyIiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0zIDEwLjV2LTlNMyAyaDZsLTEuNSAyTDkgNkgzIi8+PC9zdmc+");
+  --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgdmlld0JveD0iMCAwIDEyIDEyIiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik0zIDEwLjV2LTlNMyAyaDZsLTEuNSAyTDkgNkgzIi8+PC9zdmc+");
 }
 
 .toastui-calendar-icon.toastui-calendar-ic-arrow-left {
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjciIHZpZXdCb3g9IjAgMCA0IDciIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIxLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0ibTMuNS41LTMgMyAzIDMiLz48L3N2Zz4=");
+  --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjciIHZpZXdCb3g9IjAgMCA0IDciIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIxLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0ibTMuNS41LTMgMyAzIDMiLz48L3N2Zz4=");
 }
 
 .toastui-calendar-icon.toastui-calendar-ic-arrow-right {
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjciIHZpZXdCb3g9IjAgMCA0IDciIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIxLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0ibS41LjUgMyAzLTMgMyIvPjwvc3ZnPg==");
+  --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0IiBoZWlnaHQ9IjciIHZpZXdCb3g9IjAgMCA0IDciIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIxLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0ibS41LjUgMyAzLTMgMyIvPjwvc3ZnPg==");
 }
 
 .toastui-calendar-icon.toastui-calendar-ic-handle-y {
@@ -201,45 +618,50 @@
 }
 
 .toastui-calendar-icon.toastui-calendar-ic-checkbox-normal {
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjEuNSIgeT0iMS41IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIxLjUiLz48L3N2Zz4=");
+  --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjEuNSIgeT0iMS41IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIxLjUiLz48L3N2Zz4=");
 }
 
 .toastui-calendar-icon.toastui-calendar-ic-checkbox-checked {
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjEuNSIgeT0iMS41IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIxLjUiLz48cGF0aCBkPSJtNCA3IDIgMiA0LTQiLz48L3N2Zz4=");
+  --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxyZWN0IHg9IjEuNSIgeT0iMS41IiB3aWR0aD0iMTEiIGhlaWdodD0iMTEiIHJ4PSIxLjUiLz48cGF0aCBkPSJtNCA3IDIgMiA0LTQiLz48L3N2Zz4=");
 }
 
 .toastui-calendar-icon.toastui-calendar-ic-dropdown-arrow {
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0zIDUgNCA0IDQtNCIvPjwvc3ZnPg==");
+  --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0zIDUgNCA0IDQtNCIvPjwvc3ZnPg==");
 }
 
 .toastui-calendar-icon.toastui-calendar-open.toastui-calendar-ic-dropdown-arrow {
-  background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0zIDkgNC00IDQgNCIvPjwvc3ZnPg==");
+  --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxNCIgaGVpZ2h0PSIxNCIgdmlld0JveD0iMCAwIDE0IDE0IiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Im0zIDkgNC00IDQgNCIvPjwvc3ZnPg==");
 }
 
 .toastui-calendar-ic-location-b {
   --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgdmlld0JveD0iMCAwIDEyIDEyIiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik02IDExczMuNS0zIDMuNS02QTMuNSAzLjUgMCAxIDAgMi41IDVDMi41IDggNiAxMSA2IDExWiIvPjxjaXJjbGUgY3g9IjYiIGN5PSI1IiByPSIxIi8+PC9zdmc+");
-  background-image: var(--toastui-icon-image);
 }
 
 .toastui-calendar-ic-state-b {
   --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgdmlld0JveD0iMCAwIDEyIDEyIiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxjaXJjbGUgY3g9IjYiIGN5PSI2IiByPSI0LjUiLz48cGF0aCBkPSJtNCA2IDEuNCAxLjQgMy0zIi8+PC9zdmc+");
-  background-image: var(--toastui-icon-image);
 }
 
 .toastui-calendar-ic-repeat-b {
   --toastui-icon-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIxMiIgaGVpZ2h0PSIxMiIgdmlld0JveD0iMCAwIDEyIDEyIiBmaWxsPSJub25lIiBzdHJva2U9IiMzMzMiIHN0cm9rZS13aWR0aD0iMS4zIiBzdHJva2UtbGluZWNhcD0icm91bmQiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjxwYXRoIGQ9Ik05LjUgNCA4IDIuNU05LjUgNCA4IDUuNU05LjUgNEg1YTMgMyAwIDAgMC0yLjcgMS43TTIuNSA4IDQgOS41TTIuNSA4IDQgNi41TTIuNSA4SDdhMyAzIDAgMCAwIDIuNy0xLjciLz48L3N2Zz4=");
-  background-image: var(--toastui-icon-image);
 }
 
 .toastui-calendar-resize-handler-x {
   background-image: url("data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4IiBoZWlnaHQ9IjQiIHZpZXdCb3g9IjAgMCA4IDQiIGZpbGw9Im5vbmUiIHN0cm9rZT0iIzMzMyIgc3Ryb2tlLXdpZHRoPSIxLjMiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCI+PHBhdGggZD0iTTEgLjc1aDZNMiAyLjc1aDQiIHN0cm9rZT0iI2ZmZiIvPjwvc3ZnPg==");
 }
 
+/* Draw icons as masks so they take the surrounding text color. The resize
+   handles stay as images because they sit on event colors. */
+.toastui-calendar-icon[class*="toastui-calendar-ic-"]:not(.toastui-calendar-ic-handle-y),
 .toastui-calendar-icon.toastui-calendar-event-detail-icon {
   background-color: currentColor;
   background-image: none;
   -webkit-mask: var(--toastui-icon-image) no-repeat;
   mask: var(--toastui-icon-image) no-repeat;
+}
+
+.toastui-calendar-detail-container .toastui-calendar-icon[class*="toastui-calendar-ic-"] {
+  -webkit-mask-size: 12px;
+  mask-size: 12px;
 }
 
 /* hide popup buttons */

@@ -5,6 +5,8 @@ local deps = require('./_modules/dependencies')
 local utils = require('./_modules/utils')
 local config = require('./_modules/config')
 local events = require('./_modules/events')
+local colors = require('./_modules/colors')
+local theme = require('./_modules/theme')
 local render = require('./_modules/render')
 
 --- Render the toastui shortcode.
@@ -42,6 +44,13 @@ local function render_shortcode(args, kwargs, meta, raw_args, context)
     local popup_detail_items, popup_detail_items_error = config.popup_detail_items(cfg)
     if popup_detail_items_error then
       table.insert(event_errors, popup_detail_items_error)
+    end
+
+    colors.validate_list(calendars, "calendar", event_errors)
+    colors.validate_list(event_list, "event", event_errors)
+    theme.validate(opts.theme, event_errors)
+    if #event_errors == 0 then
+      colors.resolve(calendars, event_list)
     end
 
     local show_nav = config.show_nav(cfg)

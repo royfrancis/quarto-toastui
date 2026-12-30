@@ -2,41 +2,12 @@
 --- @module toastui._modules.render
 
 local utils = require('./utils')
+local theme = require('./theme')
 
 local M = {}
 local calendar_counter = 0
 
---- TOAST UI Calendar's own pristine default for `theme.common.backgroundColor`
---- (confirmed by inspecting a freshly-constructed instance with no custom
---- theme). Used as the fallback below so every calendar gets an explicit,
---- CSS-enforced value instead of silently reading whatever a *different*
---- calendar last wrote to it (see the comment on `theme_override_css`).
-local DEFAULT_COMMON_BACKGROUND_COLOR = "white"
-
---- Scoped CSS reinforcement for `theme.common.backgroundColor`. TOAST UI
---- Calendar keeps this in state shared across every calendar instance on
---- the page: setting a custom background on one instance eventually
---- overwrites the inline style of every other instance too (including ones
---- built earlier), with whichever instance last touched the shared state
---- "winning" for the whole page. Emitting this rule — with the instance's
---- own requested color, or TOAST UI's own default when it didn't request
---- one — for *every* calendar, scoped by container id with `!important`,
---- beats that plain (non-`!important`) inline style regardless of what
---- other calendars on the page do or don't customize. Other theme fields
---- remain plain pass-through and stay subject to that upstream limitation
---- (see README's Limitations section).
---- @param container_id string
---- @param theme table|nil
---- @return string
-local function theme_override_css(container_id, theme)
-  local id = utils.escape_html_attr(container_id)
-  local background_color = DEFAULT_COMMON_BACKGROUND_COLOR
-  if type(theme) == "table" and type(theme.common) == "table" and theme.common.backgroundColor ~= nil then
-    background_color = theme.common.backgroundColor
-  end
-  return '#' .. id .. ' .toastui-calendar-layout { background-color: ' .. utils.escape_html_attr(background_color) .. ' !important; }'
-end
-local ERROR_BOX_STYLE = "padding: 0.75rem 1rem; border: 1px solid #f5c6cb; border-radius: 6px; color: #721c24; background: #f8d7da;"
+local ERROR_BOX_STYLE = "padding: 0.75rem 1rem; border: 1px solid #f5c6cb; border-radius: 6px; color: #721c24; background: #f8d7da; overflow-wrap: anywhere;"
 local NATIVE_DETAIL_ITEMS = {
   location = true,
   recurrenceRule = true,
@@ -59,16 +30,20 @@ end
 local function nav_html(container_id)
   return {
     '<div class="toastui-calendar-wrapper">',
+    '<div class="toastui-nav-wrapper">',
     '<div class="toastui-nav" id="' .. utils.escape_html_attr(container_id) .. '-nav">',
-    '  <button class="toastui-nav-btn" data-action="prev">&#9664;</button>',
-    '  <button class="toastui-nav-btn" data-action="today">Today</button>',
-    '  <button class="toastui-nav-btn" data-action="next">&#9654;</button>',
+    '  <span class="toastui-nav-left">',
+    '    <button class="btn btn-sm btn-outline-primary toastui-nav-btn" data-action="prev">&#9664;</button>',
+    '    <button class="btn btn-sm btn-outline-primary toastui-nav-btn" data-action="today">Today</button>',
+    '    <button class="btn btn-sm btn-outline-primary toastui-nav-btn" data-action="next">&#9654;</button>',
+    '  </span>',
     '  <span class="toastui-nav-title" id="' .. utils.escape_html_attr(container_id) .. '-title"></span>',
     '  <span class="toastui-nav-right">',
-    '    <button class="toastui-nav-btn toastui-view-btn" data-view="month">Month</button>',
-    '    <button class="toastui-nav-btn toastui-view-btn" data-view="week">Week</button>',
-    '    <button class="toastui-nav-btn toastui-view-btn" data-view="day">Day</button>',
+    '    <button class="btn btn-sm btn-outline-primary toastui-nav-btn toastui-view-btn" data-view="month">Month</button>',
+    '    <button class="btn btn-sm btn-outline-primary toastui-nav-btn toastui-view-btn" data-view="week">Week</button>',
+    '    <button class="btn btn-sm btn-outline-primary toastui-nav-btn toastui-view-btn" data-view="day">Day</button>',
     '  </span>',
+    '</div>',
     '</div>',
   }
 end
@@ -78,19 +53,21 @@ end
 --- @return string
 local function nav_js(container_id)
   return [[
+  function formatTitleDay(value) {
+    return value.getDate() + ' ' + value.toLocaleString('en-US', { month: 'short' });
+  }
   function updateTitle() {
     var date = cal.getDate().toDate();
     var viewName = cal.getViewName();
     var title = '';
-    var months = ['January','February','March','April','May','June','July','August','September','October','November','December'];
     if (viewName === 'month') {
-      title = months[date.getMonth()] + ' ' + date.getFullYear();
+      title = date.toLocaleString('en-US', { month: 'long' }) + ' ' + date.getFullYear();
     } else if (viewName === 'week') {
       var start = cal.getDateRangeStart().toDate();
       var end_ = cal.getDateRangeEnd().toDate();
-      title = months[start.getMonth()] + ' ' + start.getDate() + ' - ' + months[end_.getMonth()] + ' ' + end_.getDate() + ', ' + end_.getFullYear();
+      title = formatTitleDay(start) + ' - ' + formatTitleDay(end_) + ', ' + end_.getFullYear();
     } else {
-      title = months[date.getMonth()] + ' ' + date.getDate() + ', ' + date.getFullYear();
+      title = formatTitleDay(date) + ', ' + date.getFullYear();
     }
     var el = document.getElementById(]] .. utils.to_json(container_id .. "-title") .. [[);
     if (el) el.textContent = title;
@@ -190,8 +167,6 @@ function M.render_calendar_block(opts, calendars, events, initial_date, show_nav
   local tg = timegrid_height or "200%"
   table.insert(html_parts, '<style>#' .. utils.escape_html_attr(container_id) .. ' .toastui-calendar-timegrid { height: ' .. utils.escape_html_attr(tg) .. '; min-height: unset; }</style>')
 
-  table.insert(html_parts, '<style>' .. theme_override_css(container_id, opts.theme) .. '</style>')
-
   if show_nav then
     local nav = nav_html(container_id)
     for _, line in ipairs(nav) do
@@ -201,9 +176,9 @@ function M.render_calendar_block(opts, calendars, events, initial_date, show_nav
     table.insert(html_parts, '<div class="toastui-calendar-wrapper">')
   end
 
-  local detail_popup_classes = {}
+  local container_classes = { "toastui-calendar-root" }
   if opts.useDetailPopup then
-    table.insert(detail_popup_classes, "toastui-calendar-detail-popup-enabled")
+    table.insert(container_classes, "toastui-calendar-detail-popup-enabled")
 
     local selected_detail_items = {}
     for _, item in ipairs(popup_detail_items or {}) do
@@ -219,18 +194,25 @@ function M.render_calendar_block(opts, calendars, events, initial_date, show_nav
     }
     for _, item in ipairs(detail_item_classes) do
       if not selected_detail_items[item.name] then
-        table.insert(detail_popup_classes, item.class)
+        table.insert(container_classes, item.class)
       end
     end
     for _, item in ipairs(popup_detail_items or {}) do
       if not NATIVE_DETAIL_ITEMS[item] then
         has_custom_popup_details = true
-        table.insert(detail_popup_classes, "toastui-calendar-detail-has-custom")
+        table.insert(container_classes, "toastui-calendar-detail-has-custom")
         break
       end
     end
   end
-  table.insert(html_parts, '<div id="' .. utils.escape_html_attr(container_id) .. '" class="' .. table.concat(detail_popup_classes, " ") .. '" style="height: ' .. utils.escape_html_attr(height) .. ';"></div>')
+
+  local theme_declarations
+  opts.theme, theme_declarations = theme.resolve(opts.theme)
+  local container_style = 'height: ' .. height .. ';'
+  if theme_declarations ~= "" then
+    container_style = container_style .. ' ' .. theme_declarations .. ';'
+  end
+  table.insert(html_parts, '<div id="' .. utils.escape_html_attr(container_id) .. '" class="' .. table.concat(container_classes, " ") .. '" style="' .. utils.escape_html_attr(container_style) .. '"></div>')
   table.insert(html_parts, '</div>')
 
   table.insert(html_parts, '<script>')
