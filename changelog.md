@@ -4,6 +4,25 @@ format: html
 toc: true
 ---
 
+## v1.3.0
+
+- 30-Dec-2026
+- Calendars now follow the page's colors: Bootstrap themes, light/dark mode (including the live toggle), `brand.yml`, and RevealJS themes. This covers the grid, labels, time zones, current-time indicator, icons, and the detail, "more" and form popups. Event and calendar colors are the ones you set.
+- Navigation buttons now use the page's Bootstrap button styling instead of fixed colors, and the date title uses the page text color. RevealJS and pages without Bootstrap get matching fallback styles.
+- The color, border and shadow fields of `theme` are now isolated per calendar, so a custom theme no longer affects other calendars on the same page. Previously only `theme.common.backgroundColor` was isolated.
+- When `theme.common.backgroundColor` is set, text and grid line colors are derived from it so they stay readable in both light and dark mode.
+- Colors in `calendars`, `events` and `theme` can now differ between light and dark mode by setting `light` and `dark` instead of a single value. A single value is used in both modes.
+- In RevealJS, calendars on a slide with its own `background-color` now use light or dark mode depending on that color, and the background is visible through the calendar.
+- The default event colors now have a light and a dark variant.
+- Event text and borders without a color are now black or white, whichever contrasts with the background. Previously they were always black.
+- Added CSS variables such as `--toastui-accent` on `.toastui-calendar-root` for restyling calendars from your own stylesheet.
+- The date title now uses the format `29 Mar - 4 Apr, 2026` in week view and `4 Apr, 2026` in day view. Month view is unchanged (`April 2026`).
+- Improved the layout on narrow screens and in narrow containers: the title, date buttons and view buttons are centered on separate rows, weekdays are placed below the dates in the week header so that they no longer overlap, month weekdays line up with the dates, events use the full column, timed events wrap their text, popups fit the screen, and long paths wrap in error messages.
+- Long time zone names are now cut off instead of overlapping each other, hours are no longer clipped when there are two time zones, and the time zone collapse button no longer covers the label next to it.
+- Fixed custom fields in `popupDetailItems` being present but invisible in the detail popup.
+- The playground calendar now follows light/dark mode and no longer scrolls sideways on narrow screens.
+- Month view dates in RevealJS are now capped in size so that they fit the marker for today.
+
 ## v1.2.0
 
 - 07-Oct-2026

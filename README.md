@@ -86,7 +86,7 @@ These are extension-level options handled directly by the shortcode.
 | calendar key (positional) | string | none | Selects the metadata block at `toastui.<key>`. |
 | `height` | string or number | `600px` | Calendar container height. Numeric values are coerced to pixels; string values are used as-is. |
 | `timegridHeight` | string | `200%` | Height of the inner `.toastui-calendar-timegrid` element. Controls the scrollable time grid size in week/day views. |
-| `navigation` | boolean-like | `true` | Shows or hides the built-in navigation controls: prev, today, next, and month/week/day buttons. |
+| `navigation` | boolean-like | `true` | Shows or hides the built-in navigation controls: prev, today, next, and month/week/day buttons, and the date title. See [Navigation and Narrow Screens](#navigation-and-narrow-screens). |
 | `timeFormat` | `'12h' \| '24h'` | `'24h'` | Sets one clock format for rendered timed event labels, time-grid labels, the current-time indicator, and the event detail popup. |
 | `eventDetailItems` | string or string[] | `[]` | Selects event fields to render inside timed events. Any field present in the event data is accepted; known TOAST UI fields like location, attendees, calendar, state etc. use their native icons, while custom fields render as `field: value`. |
 | `popupDetailItems` | string or string[] | `[]` | Selects event fields to render in the detail popup. Known TOAST UI fields use their native popup rows and icons; custom fields are appended as `field: value`. |
@@ -94,7 +94,7 @@ These are extension-level options handled directly by the shortcode.
 | `file-sep` | string | `\t` | Delimiter used when parsing `file`. |
 | `date` | string | unset | Initial calendar date passed to `new Date(...)`. |
 | `events` | array of objects | none | Inline event data from YAML metadata. Ignored if `file` is also provided. |
-| `calendars` | `CalendarInfo[]` | `[]` | Calendar definitions used for labels and colors. |
+| `calendars` | `CalendarInfo[]` | `[]` | Calendar definitions used for labels and colors. Colors can differ between light and dark mode, see [Colors and Dark Mode](#colors-and-dark-mode). |
 
 ### Pass-through TOAST UI Calendar Options
 
@@ -110,7 +110,7 @@ These are passed into the Calendar constructor if present.
 | `eventFilter` | `(event) => boolean` | `(event) => !!event.isVisible` | Upstream option. Not forwarded by this extension because it isn't in the allowed constructor-option list, and YAML can't express a JavaScript function anyway. Use `isVisible` on individual events, or post-init custom JS, instead. |
 | `gridSelection` | `boolean \| { enableClick?: boolean, enableDblClick?: boolean }` | `true` | Configures click and double-click date selection behavior. |
 | `timezone` | `TimezoneOptions` | `{ zones: [] }` | Configures calendar time zone handling. |
-| `theme` | `ThemeObject` | `DEFAULT_THEME` | Applies TOAST UI theme customizations. |
+| `theme` | `ThemeObject` | page colors | Applies TOAST UI theme customizations to this calendar only. See [Colors and Dark Mode](#colors-and-dark-mode). |
 | `template` | `TemplateObject` | `DEFAULT_TEMPLATE` | Provides custom render templates for events and labels. YAML can't express the real JavaScript functions TOAST UI expects here, so string values are instead treated as `${field}` interpolation templates, see [Templates](#templates). |
 | `week` | `WeekOptions` | `DEFAULT_WEEK_OPTIONS` | Weekly and daily view configuration options. |
 | `month` | `MonthOptions` | `DEFAULT_MONTH_OPTIONS` | Monthly view configuration options. |
@@ -193,6 +193,87 @@ This computation runs in the browser, once, when the calendar initializes (not i
 
 **Limitation:** `week.hourStart`/`week.hourEnd` is a single fixed window. If you configure `timezone.zones` with multiple named zones and a user-toggleable primary zone, the range is computed once at calendar init and does not refit if a viewer switches the primary zone afterward, the same is true of a manually-set `hourStart`/`hourEnd` today.
 
+#### Colors and Dark Mode
+
+Calendars and navigation buttons take their colors from the page, so they follow Bootstrap themes, light/dark mode, `brand.yml` and RevealJS themes without any configuration. Event and calendar colors are the ones you set.
+
+A single color is used in both light and dark mode. To use different colors, set `light` and `dark`:
+
+```yaml
+calendars:
+  - id: "session"
+    name: "Session"
+    backgroundColor:
+      light: "#D6EAF8"
+      dark: "#1B4F72"
+    borderColor:
+      light: "#85C1E9"
+      dark: "#5DADE2"
+```
+
+- This works for all colors in `calendars` and `events` (`color`, `backgroundColor`, `dragBackgroundColor`, `borderColor` and values in `customStyle`), and for all colors, borders and shadows in `theme`.
+- Both `light` and `dark` are required. If one is missing or misspelled, an error is shown in place of the calendar.
+- It also works in inline JSON, for example `theme='{"common":{"backgroundColor":{"light":"#e8f6f3","dark":"#0b3d2e"}}}'`. Event files can only hold single colors, so set `calendarId` in the file and define the colors in `calendars`.
+- If `color` or `borderColor` is not set, it is black or white, whichever contrasts with the background.
+- The mode is the one Quarto sets on the page. An HTML page with a single dark theme, such as `theme: darkly`, counts as light mode in Quarto, so use single colors there.
+
+In RevealJS, the mode comes from the presentation and not from the website it is part of:
+
+- A deck with a dark theme (for example `theme: dark`) or a dark brand (`brand-mode: dark`) uses dark mode.
+- A slide with its own background color, such as `## Title {background-color="#14213d"}`, uses dark or light mode depending on that color, and the background is visible through the calendar. Background images and gradients do not change the mode.
+
+To change the colors of every calendar, set these CSS variables in your own stylesheet:
+
+| Variable | Default | Used for |
+|---|---|---|
+| `--toastui-background` | page background | Grid and popup background |
+| `--toastui-popup-background` | `--toastui-background` without transparency | Popup background |
+| `--toastui-text` | page text color | Dates, labels, icons and popup text |
+| `--toastui-accent` | page link color | Marker for today, current-time indicator, selection and save button |
+| `--toastui-on-accent` | black or white, whichever contrasts with the accent | Text on the accent color |
+| `--toastui-holiday` | `#ff4040` | Sundays |
+| `--toastui-muted` | mixed from text and background | Past days, past times and "more" links |
+| `--toastui-line` | mixed from text and background | Grid lines |
+| `--toastui-line-strong` | mixed from text and background | Popup and button borders |
+| `--toastui-highlight` | transparent accent | Background of today and of selections |
+| `--toastui-event-background-color` | `#a1b56c`, `#56682c` in dark mode | Background of events without a color |
+| `--toastui-event-color` | black or white, whichever contrasts with the background | Text of events without a color |
+| `--toastui-event-border-color` | `#000`, `#a1b56c` in dark mode | Border of events without a color |
+
+```css
+.toastui-calendar-root {
+  --toastui-accent: #7b2d8b;
+}
+
+.quarto-dark .toastui-calendar-root {
+  --toastui-accent: #d9a5e6;
+}
+```
+
+To change a single calendar, use `theme`. If you set `theme.common.backgroundColor`, text and grid lines adjust to stay readable on it.
+
+#### Navigation and Narrow Screens
+
+The date title depends on the view:
+
+| View | Title |
+|---|---|
+| Month | `April 2026` |
+| Week | `29 Mar - 4 Apr, 2026` |
+| Day | `4 Apr, 2026` |
+
+The layout adapts to the width of the calendar, not only the screen, so it also works in columns and sidebars:
+
+| Calendar width | Changes |
+|---|---|
+| Up to `40rem` | Weekdays are placed below the dates in the week header, and line up with the dates in month view |
+| Up to `36rem` | Title, date buttons and view buttons are centered on separate rows |
+| Up to `30rem` | Events use the full column width, and timed events have smaller text that wraps |
+
+Popups follow the screen width instead, and shrink to fit on screens up to `36rem`.
+
+Long time zone names are cut off when several time zones share the column, so set a short `displayLabel`, for example `STO`.
+
 #### Templates
 
 ```yaml
@@ -238,17 +319,17 @@ Event objects (from `events:` YAML or event files) map to TOAST UI `EventObject`
 | `isFocused` | `boolean` | `false` | Focus state metadata. |
 | `isReadOnly` | `boolean` | inherits calendar/global behavior | Per-event read-only override. |
 | `isPrivate` | `boolean` | `false` | Marks event as private. |
-| `color` | `string` | inherited | Event text color. |
-| `backgroundColor` | `string` | inherited | Event card background color. |
-| `dragBackgroundColor` | `string` | inherited | Event background while dragging. |
-| `borderColor` | `string` | inherited | Event border color. |
+| `color` | `string \| {light, dark}` | from calendar, else black or white | Event text color. |
+| `backgroundColor` | `string \| {light, dark}` | from calendar | Event card background color. |
+| `dragBackgroundColor` | `string \| {light, dark}` | from calendar, else the background color | Event background while dragging. |
+| `borderColor` | `string \| {light, dark}` | from calendar, else black or white | Event border color. |
 
 #### Notes
 
 - This extension forwards event fields directly to TOAST UI (`createEvents`).
 - Event files are plain delimited text (TSV/CSV style): header names must match field names.
 - String values `true` and `false` in files are converted to booleans.
-- Text color does not auto-contrast in this extension; set `color` explicitly if needed.
+- Text is black or white to contrast with the background, unless `color` is set on the event or its calendar.
 - When using `useDetailPopup: true`, events should have a `calendarId` that references a defined `calendars` entry. Without this, the popup may render with incorrect colours and fail to dismiss on click.
 - Optional timed-event details are opt-in through `eventDetailItems`; optional popup rows are independently opt-in through `popupDetailItems`.
 - Both options accept arbitrary event fields, including columns loaded from delimited files. Known TOAST UI fields retain their native icons; custom fields are labeled with their field names.
@@ -292,7 +373,7 @@ id  calendarId  title  category  start  end  isAllday  location  backgroundColor
 - For other formats, the shortcode emits no output
 - Short duration events may not be displayed legibly depending on the max day duration
 - The calendar may not display legibly on very small screens
-- TOAST UI Calendar keeps `theme` state in a store shared across every calendar instance on the page, not per instance: setting a custom theme on one calendar can eventually change the appearance of other calendar instances on the same page too (including ones that render earlier in the document), regardless of their own `theme` setting. This extension works around it for `theme.common.backgroundColor` only (reinforced per instance via scoped CSS, so that one field stays isolated); other `theme.*` fields remain plain pass-through and are still subject to this upstream behavior. If you rely on per-instance theming beyond the background color, test with every calendar that will appear on the same page.
+- TOAST UI Calendar shares `theme` state across every calendar on the page. Color, border and shadow fields are isolated per calendar by this extension, but size fields (`week.dayGridLeft.width`, `week.timeGridLeft.width`, `month.moreView.width`, `month.moreView.height`, `month.gridCell.headerHeight` and `month.gridCell.footerHeight`) are passed through and can affect other calendars on the same page.
 
 ## Acknowledgements
 

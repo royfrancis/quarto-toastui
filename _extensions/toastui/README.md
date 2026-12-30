@@ -32,8 +32,10 @@ Other output formats are intentionally ignored.
 | `_modules/utils.lua` | Shared helpers: metadata conversion, JSON serialization, arg parsing, path/format helpers. |
 | `_modules/config.lua` | Builds effective config from YAML metadata + inline shortcode kwargs and validates extension-owned options. |
 | `_modules/events.lua` | Parses TSV/CSV-like files, normalizes booleans, validates required event fields. |
+| `_modules/colors.lua` | Validates light/dark color pairs, converts them to CSS, and fills in default event colors. |
+| `_modules/theme.lua` | Maps TOAST UI theme fields to CSS variables and scopes `theme` values to one calendar. |
 | `_modules/render.lua` | Produces widget HTML/JS, navigation toolbar, calendar initialization code, and per-calendar popup exclusion classes. |
-| `toastui.css` | Toolbar, wrapper, and scoped detail-popup row styling for generated calendars. |
+| `toastui.css` | Color palette, theme defaults, toolbar, icons, and popup styling. Overrides the bundled stylesheet, which is never edited. |
 | `assets/toastui-calendar.min.js` | Bundled upstream TOAST UI JavaScript. |
 | `assets/toastui-calendar.min.css` | Bundled upstream TOAST UI stylesheet. |
 
@@ -71,6 +73,31 @@ Events source precedence:
 | Generated time templates | Keep executable JavaScript in the renderer while exposing a validated `12h`/`24h` YAML option. |
 | Scoped detail rendering | `config.lua` validates both detail-item options, `render.lua` adds event-template content and instance-specific popup exclusion classes, and `toastui.css` styles both surfaces without changing event data. |
 
+## Colors and Theming
+
+TOAST UI sets colors in two places, and each needs a different override:
+
+| Source | Override |
+|---|---|
+| Inline styles from the JavaScript theme | `theme.lua` passes `var(--toastui-<group>-<field>)` for every color, border and shadow field. The defaults are in `toastui.css`. |
+| The bundled stylesheet | Rules scoped to `.toastui-calendar-root` in `toastui.css`. |
+
+- The palette variables resolve to `--bs-*` (Bootstrap), then `--r-*` (RevealJS), then browser defaults. The browser re-resolves them when the color scheme is toggled, so no calendar re-render is needed.
+- TOAST UI shares one theme object between all calendars on a page. Every calendar therefore gets the same variable references, and a calendar's own `theme` values are written as variables in its container's `style` attribute.
+- Size fields are passed through as they are, because TOAST UI calculates with them.
+- A `{light, dark}` pair becomes one CSS value, `var(--toastui-light, <light>) var(--toastui-dark, <dark>)`. The two switches are set in `toastui.css` from Quarto's `quarto-dark` class, and from the `has-dark-background` and `has-light-background` classes that RevealJS adds to slides with their own background color. They are inherited, so the closest one applies. This works inside borders, shadows and other color functions, and follows the live toggle without JavaScript.
+- TOAST UI's own default event colors are hardcoded in its JavaScript, so `colors.lua` fills in missing colors on calendars, and on events that have no calendar or have their own background.
+- On slides with their own background color, `--toastui-slide-*` variables replace the page colors. The background is a fully transparent color, and popups use the same color without transparency (`--toastui-popup-background`).
+- Icons are drawn as masks filled with `currentColor`.
+- To support a new theme field, add its path to `STYLE_FIELDS` in `theme.lua` and its default to `toastui.css`.
+
+## Narrow Layouts
+
+- Container queries in `toastui.css` adapt the toolbar (`.toastui-nav-wrapper`) and the calendar (`.toastui-calendar-layout`) to their own width.
+- Popups are rendered outside the calendar layout, so they use a media query.
+- Column positions and widths are calculated by TOAST UI and set inline, so only the content of the columns is adjusted.
+- The playground builds its calendar without the shortcode. When a path is added to `STYLE_FIELDS` in `theme.lua`, add it to `calendarTheme` in `playground.qmd` as well. It also has its own copy of the light/dark color conversion.
+
 ## Supported TOAST UI Features
 
 | Feature | Status | Notes |
@@ -103,6 +130,7 @@ Events source precedence:
 | Add a new shortcode option | Implement in `config.lua`, then consume in `render.lua` or `events.lua`. |
 | Change selectable detail items | Keep validation in `config.lua`, generated event content and popup instance classes in `render.lua`, and presentation selectors in `toastui.css`. |
 | Change data parsing behavior | Edit `events.lua` (`parse_events_file` and validation flow). |
+| Change calendar colors | Edit the palette or theme defaults in `toastui.css`. Do not edit the bundled stylesheet. |
 | Adjust UI controls | Update markup and JS handlers in `render.lua`, styles in `toastui.css`. |
 | Debug odd metadata values | Add temporary `quarto.log.warning(...)` in `config.lua` around hydration/merge. |
 | Keep compatibility | Prefer additive changes; avoid changing shortcode argument names. |

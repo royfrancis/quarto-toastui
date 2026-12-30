@@ -203,22 +203,28 @@ toastui:
     calendars:
       - id: "session"
         name: "Session"
-        color: inherit
-        backgroundColor: "#D6EAF8"
-        dragBackgroundColor: "#D6EAF8"
-        borderColor: "#85C1E9"
+        backgroundColor:
+          light: "#D6EAF8"
+          dark: "#1B4F72"
+        borderColor:
+          light: "#85C1E9"
+          dark: "#5DADE2"
       - id: "free"
         name: "Free"
-        color: inherit
-        backgroundColor: "#FCF3CF"
-        dragBackgroundColor: "#FCF3CF"
-        borderColor: "#F7DC6F"
+        backgroundColor:
+          light: "#FCF3CF"
+          dark: "#5C4A0B"
+        borderColor:
+          light: "#F7DC6F"
+          dark: "#F4D03F"
       - id: "extra"
         name: "Extra"
-        color: inherit
-        backgroundColor: "#E8DAEF"
-        dragBackgroundColor: "#E8DAEF"
-        borderColor: "#BB8FCE"
+        backgroundColor:
+          light: "#E8DAEF"
+          dark: "#512E5F"
+        borderColor:
+          light: "#BB8FCE"
+          dark: "#AF7AC5"
 
   limitations:
     date: "2026-04-01"
@@ -250,6 +256,71 @@ toastui:
       - title: "Code Review"
         start: "2026-04-15T14:00:00"
         end: "2026-04-15T15:30:00"
+
+  light-dark:
+    defaultView: day
+    date: "2026-04-01"
+    height: 480px
+    timegridHeight: 100%
+    week:
+      taskView: false
+      eventView: ["time"]
+      hourStart: 8
+      hourEnd: 17
+    calendars:
+      - id: "talk"
+        name: "Talk"
+        backgroundColor:
+          light: "#D6EAF8"
+          dark: "#1B4F72"
+        borderColor:
+          light: "#85C1E9"
+          dark: "#5DADE2"
+      - id: "break"
+        name: "Break"
+        backgroundColor: "#03bd9e"
+    events:
+      - title: "Different color in dark mode"
+        calendarId: "talk"
+        start: "2026-04-01T09:00:00"
+        end: "2026-04-01T11:00:00"
+      - title: "Same color in both modes"
+        calendarId: "break"
+        start: "2026-04-01T11:30:00"
+        end: "2026-04-01T13:00:00"
+      - title: "Default colors"
+        start: "2026-04-01T14:00:00"
+        end: "2026-04-01T16:00:00"
+
+  theme-colors:
+    defaultView: month
+    date: "2026-04-01"
+    height: 420px
+    theme:
+      common:
+        backgroundColor:
+          light: "#f6eefa"
+          dark: "#1d1b2e"
+        saturday:
+          color:
+            light: "#7b2d8b"
+            dark: "#d9a5e6"
+    events:
+      - title: "Big event"
+        start: "2026-04-01T10:00:00"
+        end: "2026-04-01T16:00:00"
+  narrow:
+    defaultView: week
+    date: "2026-04-01"
+    height: 420px
+    week:
+      taskView: false
+      hourStart: 8
+      hourEnd: 18
+    events:
+      - title: "Big event"
+        start: "2026-04-01T10:00:00"
+        end: "2026-04-01T16:00:00"
 ---
 
 The examples below are ordered from simplest to most advanced. Each one introduces new features on top of the previous examples.
@@ -654,16 +725,28 @@ toastui:
     calendars:
       - id: "session"
         name: "Session"
-        backgroundColor: "#D6EAF8"
-        borderColor: "#85C1E9"
+        backgroundColor:
+          light: "#D6EAF8"
+          dark: "#1B4F72"
+        borderColor:
+          light: "#85C1E9"
+          dark: "#5DADE2"
       - id: "free"
         name: "Free"
-        backgroundColor: "#FCF3CF"
-        borderColor: "#F7DC6F"
+        backgroundColor:
+          light: "#FCF3CF"
+          dark: "#5C4A0B"
+        borderColor:
+          light: "#F7DC6F"
+          dark: "#F4D03F"
       - id: "extra"
         name: "Extra"
-        backgroundColor: "#E8DAEF"
-        borderColor: "#BB8FCE"
+        backgroundColor:
+          light: "#E8DAEF"
+          dark: "#512E5F"
+        borderColor:
+          light: "#BB8FCE"
+          dark: "#AF7AC5"
 ```
 
 ```markdown
@@ -672,12 +755,141 @@ toastui:
 
 {{< toastui schedule >}}
 
+## Colors and dark mode
+
+Calendars and navigation buttons follow the colors of the page, including light/dark mode and `brand.yml`. To change the colors of every calendar, set CSS variables in your own stylesheet. The available variables are listed in the [README](https://github.com/royfrancis/quarto-toastui#colors-and-dark-mode).
+
+```css
+.toastui-calendar-root {
+  --toastui-accent: #7b2d8b;
+}
+```
+
+### Light and dark colors
+
+A single color is used in both light and dark mode. To use different colors, set `light` and `dark`. This works for every color in `calendars`, `events` and `theme`. Events without any colors use a default that also has a light and a dark variant.
+
+If you don't set `color`, the text is black or white, whichever is easier to read on the background. Switch the page between light and dark mode to see the difference.
+
+In RevealJS, dark mode is used in decks with a dark theme, and on slides with a dark `background-color`.
+
+```yaml
+---
+toastui:
+  light-dark:
+    defaultView: day
+    date: "2026-04-01"
+    height: 480px
+    timegridHeight: 100%
+    week:
+      taskView: false
+      eventView: ["time"]
+      hourStart: 8
+      hourEnd: 17
+    calendars:
+      - id: "talk"
+        name: "Talk"
+        backgroundColor:
+          light: "#D6EAF8"
+          dark: "#1B4F72"
+        borderColor:
+          light: "#85C1E9"
+          dark: "#5DADE2"
+      - id: "break"
+        name: "Break"
+        backgroundColor: "#03bd9e"
+    events:
+      - title: "Different color in dark mode"
+        calendarId: "talk"
+        start: "2026-04-01T09:00:00"
+        end: "2026-04-01T11:00:00"
+      - title: "Same color in both modes"
+        calendarId: "break"
+        start: "2026-04-01T11:30:00"
+        end: "2026-04-01T13:00:00"
+      - title: "Default colors"
+        start: "2026-04-01T14:00:00"
+        end: "2026-04-01T16:00:00"
+---
+```
+
+```markdown
+{{{< toastui light-dark >}}}
+```
+
+{{< toastui light-dark >}}
+
+### Theme colors
+
+To change the colors of the calendar itself, use `theme`. If you set a background color, text and grid lines adjust to stay readable on it.
+
+```yaml
+---
+toastui:
+  theme-colors:
+    defaultView: month
+    date: "2026-04-01"
+    height: 420px
+    theme:
+      common:
+        backgroundColor:
+          light: "#f6eefa"
+          dark: "#1d1b2e"
+        saturday:
+          color:
+            light: "#7b2d8b"
+            dark: "#d9a5e6"
+    events:
+      - title: "Big event"
+        start: "2026-04-01T10:00:00"
+        end: "2026-04-01T16:00:00"
+---
+```
+
+```markdown
+{{{< toastui theme-colors >}}}
+```
+
+{{< toastui theme-colors >}}
+
+## Narrow screens
+
+The layout adapts to the width of the calendar, so it works on phones as well as in columns and sidebars. In a narrow calendar, the title and buttons are centered on separate rows and weekdays are placed below the dates.
+
+```yaml
+---
+toastui:
+  narrow:
+    defaultView: week
+    date: "2026-04-01"
+    height: 420px
+    week:
+      taskView: false
+      hourStart: 8
+      hourEnd: 18
+    events:
+      - title: "Big event"
+        start: "2026-04-01T10:00:00"
+        end: "2026-04-01T16:00:00"
+---
+```
+
+```markdown
+::: {style="max-width: 360px"}
+{{{< toastui narrow >}}}
+:::
+```
+
+::: {style="max-width: 360px"}
+{{< toastui narrow >}}
+:::
+
 ## Limitations
 
 - RevealJS is supported but known to be flaky
 - For other formats, the shortcode emits no output
 - Short duration events may not be displayed legibly depending on the max day duration
-- The calendar may not display legibly on very small screens
+- On phones, week view has little room for event text, so day view is easier to read
 
 ```yaml
 ---
