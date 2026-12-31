@@ -47,6 +47,7 @@ toc: true
 
 ## v1.0.0
 
+- 09-May-2026
 - Initial shortcode extension created for TOAST UI Calendar.
 - Bundled TOAST UI assets in extension assets directory.
 - Added metadata-driven and inline shortcode configuration support.
